@@ -9,7 +9,7 @@ from validate_pr import ARCHIVE, GENERATED, REVIEW, SUBMISSION, tree, validate_c
 
 MAINTAINER_FILES = {"governance/ledger.json", "governance.json", "catalog/builtins.json"}
 TOOLING_ROOTS = ("tools/", "schemas/", "examples/", "templates/", "sdk/", "plugins-src/", "tests/", "docs/", ".github/workflows/")
-TOOLING_FILES = {".gitattributes", ".gitignore", ".github/CODEOWNERS", "Directory.Build.props", "OfficialPlugins.slnx", "global.json",
+TOOLING_FILES = {".coderabbit.yaml", ".gitattributes", ".gitignore", ".github/CODEOWNERS", "Directory.Build.props", "OfficialPlugins.slnx", "global.json",
                  "README.md", "README.en.md", "CONTRIBUTING.md", "CONTRIBUTING.en.md", "SECURITY.md",
                  "SECURITY.en.md", "LICENSE", "NOTICE"}
 
