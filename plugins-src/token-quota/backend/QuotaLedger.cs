@@ -25,7 +25,7 @@ internal sealed class QuotaLedger : ITenantQuotaManagement
     public TenantQuotaManagementSnapshot ReadManagement(string tenantId)
     {
         var tenant = NormalizeTenant(tenantId);
-        return _data.Write(session => new TenantQuotaManagementSnapshot(Load(session, tenant), Revision(session, tenant)));
+        return _data.Read(session => new TenantQuotaManagementSnapshot(Load(session, tenant), Revision(session, tenant)));
     }
 
     public TenantQuotaSnapshot SetDailyTokenLimit(string tenantId, int dailyTokenLimit)
@@ -71,7 +71,13 @@ internal sealed class QuotaLedger : ITenantQuotaManagement
                 return receipt.Result;
             }
             if (journal.Count >= MaximumReceiptsPerCaller)
-                throw new TenantQuotaManagementException("quota_receipt_capacity");
+            {
+                var excess = journal.Count - MaximumReceiptsPerCaller + 1;
+                var trimmed = new Dictionary<string, Receipt>(MaximumReceiptsPerCaller, StringComparer.Ordinal);
+                foreach (var entry in journal.Skip(excess))
+                    trimmed.Add(entry.Key, entry.Value);
+                journal = trimmed;
+            }
             var revision = Revision(session, tenant);
             if (revision != expectedRevision) throw new TenantQuotaManagementException("quota_revision_conflict");
             var before = Load(session, tenant);
@@ -95,11 +101,17 @@ internal sealed class QuotaLedger : ITenantQuotaManagement
 
     internal static TenantQuotaSnapshot Load(IPackageDataSession session, string tenant)
     {
-        var limit = ReadOrSetLimit(session, tenant, null);
+        var limit = ReadLimit(session, tenant);
         var usage = session.ReadUsage(tenant);
         var quota = new TenantQuotaSnapshot(tenant, limit, usage.UsedPromptTokens, usage.UsedCompletionTokens,
             usage.ResetDate, usage.UsedTotalTokens >= limit);
         return quota;
+    }
+
+    private static int ReadLimit(IPackageDataSession session, string tenant)
+    {
+        var raw = session.Scalar("SELECT daily_token_limit FROM tenant_quotas WHERE tenant_id = $id;", new PackageDataParameter("$id", tenant));
+        return raw is null or DBNull ? TenantQuotaPolicy.DefaultDailyTokenLimit : Convert.ToInt32(raw, CultureInfo.InvariantCulture);
     }
 
     private static TenantQuotaSnapshot ChangeLimit(IPackageDataSession session, TenantQuotaSnapshot quota, int limit)

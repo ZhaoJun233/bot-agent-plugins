@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using BotAgent.Services.Poke;
 
 namespace BotAgent.Packages.Poke;
@@ -9,6 +8,8 @@ namespace BotAgent.Packages.Poke;
 /// </summary>
 public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) : IPokePolicy
 {
+    private const int MaxTrackedConversations = 4096;
+    private static readonly TimeSpan EntryTtl = TimeSpan.FromHours(24);
     private readonly object _sync = new();
     private readonly Dictionary<string, (long PokerId, DateTimeOffset At)> _lastPoke = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (long TargetId, DateTimeOffset At)> _lastPokeSent = new(StringComparer.Ordinal);
@@ -27,6 +28,7 @@ public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) 
                 return new PokeInboundDecision(false, retryAfter);
             }
 
+            EvictIfNeeded(_lastPoke, sourceKey, static entry => entry.At, now);
             _lastPoke[sourceKey] = (userId, now);
         }
 
@@ -75,7 +77,11 @@ public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) 
 
     public void NotePokedBack(string sourceKey, long targetId, DateTimeOffset now)
     {
-        lock (_sync) _lastPokeSent[sourceKey] = (targetId, now);
+        lock (_sync)
+        {
+            EvictIfNeeded(_lastPokeSent, sourceKey, static entry => entry.At, now);
+            _lastPokeSent[sourceKey] = (targetId, now);
+        }
     }
 
     public void ClearConversation(string sourceKey)
@@ -84,6 +90,33 @@ public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) 
         {
             _lastPoke.Remove(sourceKey);
             _lastPokeSent.Remove(sourceKey);
+        }
+    }
+
+    private static void EvictIfNeeded<TValue>(
+        Dictionary<string, TValue> dict,
+        string incomingKey,
+        Func<TValue, DateTimeOffset> getAt,
+        DateTimeOffset now)
+    {
+        if (dict.Count < MaxTrackedConversations) return;
+        List<string>? expired = null;
+        foreach (var kvp in dict)
+        {
+            if (now - getAt(kvp.Value) > EntryTtl)
+            {
+                (expired ??= []).Add(kvp.Key);
+            }
+        }
+        if (expired is not null)
+        {
+            foreach (var key in expired) dict.Remove(key);
+        }
+        if (dict.Count < MaxTrackedConversations || dict.ContainsKey(incomingKey)) return;
+        var excess = dict.Count - MaxTrackedConversations + 1;
+        foreach (var key in dict.OrderBy(kvp => getAt(kvp.Value)).Take(excess).Select(static kvp => kvp.Key).ToArray())
+        {
+            dict.Remove(key);
         }
     }
 }

@@ -9,6 +9,9 @@ namespace BotAgent.Packages.Stickers;
 /// </summary>
 public sealed class StickerPolicyEngine : IStickerPolicyContribution
 {
+    private const int MaxTrackedConversations = 4096;
+    private static readonly TimeSpan EntryTtl = TimeSpan.FromHours(24);
+    private readonly object _evictSync = new();
     private readonly ConcurrentDictionary<string, (DateTimeOffset At, string Id)> _lastSent = new(StringComparer.Ordinal);
 
     public bool Allow(string sourceKey, string stickerId, int cooldownSeconds, DateTimeOffset now, out string reason)
@@ -41,8 +44,33 @@ public sealed class StickerPolicyEngine : IStickerPolicyContribution
         var suffix = _lastSent.TryGetValue(sourceKey, out var prev)
             ? $"（距上次发表情包 {(now - prev.At).TotalSeconds:F0} 秒）"
             : string.Empty;
+        if (_lastSent.Count >= MaxTrackedConversations)
+        {
+            EvictIfNeeded(sourceKey, now);
+        }
         _lastSent[sourceKey] = (now, stickerId);
         return suffix;
+    }
+
+    private void EvictIfNeeded(string incomingKey, DateTimeOffset now)
+    {
+        lock (_evictSync)
+        {
+            if (_lastSent.Count < MaxTrackedConversations) return;
+            foreach (var kvp in _lastSent)
+            {
+                if (now - kvp.Value.At > EntryTtl)
+                {
+                    _lastSent.TryRemove(kvp);
+                }
+            }
+            if (_lastSent.Count < MaxTrackedConversations || _lastSent.ContainsKey(incomingKey)) return;
+            var excess = _lastSent.Count - MaxTrackedConversations + 1;
+            foreach (var kvp in _lastSent.OrderBy(static item => item.Value.At).Take(excess).ToArray())
+            {
+                _lastSent.TryRemove(kvp);
+            }
+        }
     }
 
     public bool TrySanitizeFilename(string? rawFilename, out string safeFilename)

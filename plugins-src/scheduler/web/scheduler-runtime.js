@@ -97,6 +97,7 @@
       if (res.ok) entry.resolve(res.data)
       else entry.reject(new Error(res.error || 'request_failed'))
     }
+    activePort.postMessage({ type: 'zba.ui.ready', channelId: initData.channelId })
     void reload()
   })
 })()

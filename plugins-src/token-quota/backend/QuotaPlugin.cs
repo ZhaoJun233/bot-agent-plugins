@@ -28,7 +28,8 @@ public sealed class QuotaPlugin : IReplyPolicyPlugin, IPluginContributionSource,
         ct.ThrowIfCancellationRequested();
         _management = new QuotaLedger(context.Services.GetService(typeof(IPackageDataStore)) as IPackageDataStore
             ?? throw new InvalidOperationException("quota_control_data_unavailable"));
-        _operations = new QuotaOperations(_management);
+        var clock = context.Services.GetService(typeof(IClock)) as IClock;
+        _operations = new QuotaOperations(_management, clock is null ? null : () => clock.UtcNow);
         return Task.CompletedTask;
     }
     public object? GetControlContribution(Type contract) => contract == typeof(ITenantQuotaManagement) ? _management

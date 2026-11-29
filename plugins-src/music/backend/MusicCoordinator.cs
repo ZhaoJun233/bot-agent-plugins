@@ -121,7 +121,7 @@ public sealed class MusicCoordinator : IMusicRuntimeContribution
         }
 
         // Only legacy boolean adapters retain their established link fallback.
-        var link = $"https://music.163.com/song?id={songId}";
+        var link = $"https://music.163.com/song?id={Uri.EscapeDataString(songId)}";
         var sentLink = await _ports.SendTextAsync(isGroup, targetId, link, ct).ConfigureAwait(false);
         var linkConfirmed = sentLink.Ok && (!sentLink.HasDeliveryReceipt || sentLink.DeliverySucceeded);
         _ports.Log($"music_share fallback=link confirmed={linkConfirmed}");
