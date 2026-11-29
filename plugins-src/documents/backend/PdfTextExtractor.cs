@@ -14,9 +14,23 @@ namespace BotAgent.Packages.Documents;
 internal static class PdfTextExtractor
 {
     private const int MaxStreamUnpackedBytes = 16 * 1024 * 1024;
-    private const int MaxTotalUnpackedBytes = 32 * 1024 * 1024;
+    private const int MaxTotalUnpackedBytes = 24 * 1024 * 1024;
+    private const int MaxDecodedStreams = 256;
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
 
     public static DocumentExtractResult Extract(ReadOnlySpan<byte> pdfBytes, string? section, int maxChars)
+    {
+        try
+        {
+            return ExtractCore(pdfBytes, section, maxChars);
+        }
+        catch (Exception)
+        {
+            return new(false, string.Empty, 0, false, "pdf", "pdf_parse_failed");
+        }
+    }
+
+    private static DocumentExtractResult ExtractCore(ReadOnlySpan<byte> pdfBytes, string? section, int maxChars)
     {
         if (pdfBytes.Length < 8 || !StartsWithAscii(pdfBytes, "%PDF-"))
             return new(false, string.Empty, 0, false, "pdf", "invalid_pdf_header");
@@ -75,7 +89,7 @@ internal static class PdfTextExtractor
     }
 
     private static bool ContainsEncryptionDictionary(string latin)
-        => Regex.IsMatch(latin, @"(?<![A-Za-z0-9])/Encrypt\b");
+        => Regex.IsMatch(latin, @"(?<![A-Za-z0-9])/Encrypt\b", RegexOptions.None, RegexTimeout);
 
     private static List<string> ExtractDecodedStreams(byte[] raw, string latin, out string? errorCode)
     {
@@ -121,6 +135,11 @@ internal static class PdfTextExtractor
                     if (totalUnpacked > MaxTotalUnpackedBytes)
                     {
                         errorCode = "pdf_unpacked_limit_exceeded";
+                        return decoded;
+                    }
+                    if (decoded.Count >= MaxDecodedStreams)
+                    {
+                        errorCode = "pdf_stream_limit_exceeded";
                         return decoded;
                     }
                     decoded.Add(Encoding.Latin1.GetString(unpacked));
@@ -179,21 +198,32 @@ internal static class PdfTextExtractor
         foreach (var s in streams)
         {
             if (!s.Contains("beginbf", StringComparison.Ordinal)) continue;
-            foreach (Match m in Regex.Matches(s, @"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>"))
+            try
             {
-                if (int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code))
-                    map[code] = DecodeHexUnicode(m.Groups[2].Value);
-            }
-            foreach (Match m in Regex.Matches(s, @"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>"))
-            {
-                if (int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var start)
-                    && int.TryParse(m.Groups[2].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var end)
-                    && int.TryParse(m.Groups[3].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var target)
-                    && end >= start && end - start <= 1024)
+                foreach (Match m in Regex.Matches(s, @"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>", RegexOptions.None, RegexTimeout))
                 {
-                    for (var c = start; c <= end; c++)
-                        map[c] = char.ConvertFromUtf32(target + (c - start));
+                    if (int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code))
+                        map[code] = DecodeHexUnicode(m.Groups[2].Value);
                 }
+                foreach (Match m in Regex.Matches(s, @"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>", RegexOptions.None, RegexTimeout))
+                {
+                    if (int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var start)
+                        && int.TryParse(m.Groups[2].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var end)
+                        && int.TryParse(m.Groups[3].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var target)
+                        && end >= start && end - start <= 1024)
+                    {
+                        for (var c = start; c <= end; c++)
+                        {
+                            var codePoint = target + (c - start);
+                            if (codePoint is >= 0 and <= 0x10FFFF && (codePoint < 0xD800 || codePoint > 0xDFFF))
+                                map[c] = char.ConvertFromUtf32(codePoint);
+                        }
+                    }
+                }
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                // Skip pathological CMap stream without aborting extraction.
             }
         }
         return map;
@@ -312,7 +342,7 @@ internal static class PdfTextExtractor
         var sb = new StringBuilder();
         while (i < s.Length && s[i] != '>')
         {
-            if (!char.IsWhiteSpace(s[i])) sb.Append(s[i]);
+            if (Uri.IsHexDigit(s[i])) sb.Append(s[i]);
             i++;
         }
         if (i < s.Length && s[i] == '>') i++;
@@ -330,7 +360,8 @@ internal static class PdfTextExtractor
             var matchedAny = false;
             for (var i = 0; i + 4 <= hex.Length; i += 4)
             {
-                var code = int.Parse(hex.AsSpan(i, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                if (!int.TryParse(hex.AsSpan(i, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code))
+                    continue;
                 if (cmap.TryGetValue(code, out var mapped)) { sb4.Append(mapped); matchedAny = true; }
                 else sb4.Append((char)code);
             }
@@ -347,10 +378,18 @@ internal static class PdfTextExtractor
 
     private static string DecodeHexUnicode(string hex)
     {
+        if (hex.Length < 2) return string.Empty;
         var bytes = new byte[hex.Length / 2];
+        var written = 0;
         for (var i = 0; i < bytes.Length; i++)
-            bytes[i] = byte.Parse(hex.AsSpan(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-        return bytes.Length >= 2 ? Encoding.BigEndianUnicode.GetString(bytes) : Encoding.Latin1.GetString(bytes);
+        {
+            if (byte.TryParse(hex.AsSpan(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+                bytes[written++] = value;
+        }
+        if (written == 0) return string.Empty;
+        return written >= 2
+            ? Encoding.BigEndianUnicode.GetString(bytes, 0, written)
+            : Encoding.Latin1.GetString(bytes, 0, written);
     }
 
     private static string CleanupExtractedText(string raw)
@@ -361,6 +400,14 @@ internal static class PdfTextExtractor
             if (ch is '\n' or '\t' || !char.IsControl(ch))
                 sb.Append(ch);
         }
-        return Regex.Replace(sb.ToString(), @"[ \t]{2,}", " ").Trim();
+        var cleaned = sb.ToString();
+        try
+        {
+            return Regex.Replace(cleaned, @"[ \t]{2,}", " ", RegexOptions.None, RegexTimeout).Trim();
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return cleaned.Trim();
+        }
     }
 }

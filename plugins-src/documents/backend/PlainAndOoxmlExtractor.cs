@@ -267,10 +267,18 @@ internal static class PlainAndOoxmlExtractor
 
     private static string StripHtml(string html)
     {
-        var withoutBlocks = Regex.Replace(html, @"<(script|style|noscript)[^>]*>[\s\S]*?</\1>", " ", RegexOptions.IgnoreCase);
-        var withBreaks = Regex.Replace(withoutBlocks, @"<(br|p|div|li|tr|h[1-6])[^>]*>", "\n", RegexOptions.IgnoreCase);
-        var plain = Regex.Replace(withBreaks, @"<[^>]+>", " ");
-        return WebUtility.HtmlDecode(plain);
+        var timeout = TimeSpan.FromSeconds(1);
+        try
+        {
+            var withoutBlocks = Regex.Replace(html, @"<(script|style|noscript)[^>]*>[\s\S]*?</\1>", " ", RegexOptions.IgnoreCase, timeout);
+            var withBreaks = Regex.Replace(withoutBlocks, @"<(br|p|div|li|tr|h[1-6])[^>]*>", "\n", RegexOptions.IgnoreCase, timeout);
+            var plain = Regex.Replace(withBreaks, @"<[^>]+>", " ", RegexOptions.None, timeout);
+            return WebUtility.HtmlDecode(plain);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return WebUtility.HtmlDecode(html);
+        }
     }
 
     private static string NormalizeWhitespaceLines(string text)
