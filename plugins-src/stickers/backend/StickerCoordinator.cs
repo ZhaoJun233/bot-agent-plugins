@@ -18,7 +18,7 @@ public sealed class StickerCoordinator(IStickerHostPorts ports) : IStickerRuntim
     private Task? _activeTick;
     private int _busy;
     private int _disposed;
-    private long _lastCurateAt;
+    private long _lastCurateAt = ports.UtcNow.ToUnixTimeSeconds();
     private long _describeDone;
     private int _generation;
     private int _workEnabled;
@@ -209,10 +209,35 @@ public sealed class StickerCoordinator(IStickerHostPorts ports) : IStickerRuntim
     }
 
     private bool WorkAllowed(int generation)
-        => Volatile.Read(ref _disposed) == 0
-           && Volatile.Read(ref _workEnabled) == 1
-           && Volatile.Read(ref _generation) == generation
-           && !_shutdownCts.IsCancellationRequested;
+    {
+        if (Volatile.Read(ref _disposed) != 0
+            || Volatile.Read(ref _workEnabled) != 1
+            || Volatile.Read(ref _generation) != generation)
+        {
+            return false;
+        }
+        try { return !_shutdownCts.IsCancellationRequested; }
+        catch (ObjectDisposedException) { return false; }
+    }
+
+    private bool TryGetShutdownToken(out CancellationToken token)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            token = default;
+            return false;
+        }
+        try
+        {
+            token = _shutdownCts.Token;
+            return Volatile.Read(ref _disposed) == 0;
+        }
+        catch (ObjectDisposedException)
+        {
+            token = default;
+            return false;
+        }
+    }
 
     private void DisarmTimer()
     {
@@ -236,7 +261,7 @@ public sealed class StickerCoordinator(IStickerHostPorts ports) : IStickerRuntim
                 DisarmTimer();
                 return;
             }
-            var ct = _shutdownCts.Token;
+            if (!TryGetShutdownToken(out var ct)) return;
             await DrainDescribeAsync(generation, ct).ConfigureAwait(false);
             if (!WorkAllowed(generation) || !CanOperate) return;
 
@@ -248,7 +273,10 @@ public sealed class StickerCoordinator(IStickerHostPorts ports) : IStickerRuntim
                 await CurateAsync(force: false, ct).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) when (_shutdownCts.IsCancellationRequested)
+        catch (OperationCanceledException) when (Volatile.Read(ref _disposed) != 0)
+        {
+        }
+        catch (ObjectDisposedException) when (Volatile.Read(ref _disposed) != 0)
         {
         }
         catch (Exception ex)
@@ -287,7 +315,22 @@ public sealed class StickerCoordinator(IStickerHostPorts ports) : IStickerRuntim
                 _ => "image/png"
             };
 
-            var res = await ports.DescribeStickerAsync(bytes, mime, ct).ConfigureAwait(false);
+            StickerDescribeResult res;
+            try
+            {
+                res = await ports.DescribeStickerAsync(bytes, mime, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested || !WorkAllowed(generation))
+            {
+                QueueDescribe(id);
+                return;
+            }
+            catch (Exception ex)
+            {
+                ports.Log($"[Sticker] 描述表情包失败 #{id}：{ex.Message}");
+                if (WorkAllowed(generation) && CanOperate) ports.MarkDescribeFailed(id);
+                continue;
+            }
             if (!WorkAllowed(generation) || !CanOperate)
             {
                 QueueDescribe(id);

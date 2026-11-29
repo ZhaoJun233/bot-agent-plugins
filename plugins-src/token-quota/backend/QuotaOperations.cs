@@ -9,7 +9,7 @@ using BotAgent.Services.Ops;
 
 namespace BotAgent.Packages.TokenQuota;
 
-internal sealed partial class QuotaOperations(ITenantQuotaManagement ledger) : IQuotaOperations
+internal sealed partial class QuotaOperations(ITenantQuotaManagement ledger, Func<DateTimeOffset>? utcNow = null) : IQuotaOperations
 {
     public ZbaQuotaPage List(string[] sourceKeys, Func<string, string> displayName) => Run(() => new ZbaQuotaPage(sourceKeys
         .OrderBy(key => key, StringComparer.Ordinal)
@@ -55,11 +55,15 @@ internal sealed partial class QuotaOperations(ITenantQuotaManagement ledger) : I
         return new("config_change", "zba:" + Fingerprint(callerScope), "zba", detail, "2.1");
     }
 
-    private static ZbaQuota Map(TenantQuotaManagementSnapshot state, string name)
+    private ZbaQuota Map(TenantQuotaManagementSnapshot state, string name)
     {
         var q = state.Quota;
-        var next = DateTimeOffset.ParseExact(q.ResetDate, "yyyy-MM-dd", CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal).AddDays(1);
+        var next = DateTimeOffset.TryParseExact(q.ResetDate, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed)
+            ? parsed.AddDays(1)
+            : (utcNow is not null
+                ? new DateTimeOffset(utcNow().UtcDateTime.Date.AddDays(1), TimeSpan.Zero)
+                : DateTimeOffset.UnixEpoch);
         return new(q.TenantId, name, state.Revision.ToString(CultureInfo.InvariantCulture), q.DailyTokenLimit,
             q.UsedPromptTokens, q.UsedCompletionTokens, q.UsedTotalTokens, q.RemainingTokens,
             q.ResetDate, next.ToString("O", CultureInfo.InvariantCulture), q.EnergySaving,

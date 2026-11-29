@@ -34,7 +34,7 @@ public static class VoiceSampleConcatenator
 
         if (samples.Any(s => IsM4a(s.Data)) || samples.Any(s => !IsWav(s.Data) && !IsMp3(s.Data)))
         {
-            return new(null, "这些切片里有 mm4a/其它格式 —— 面板只能拼 **mp3 与 wav**（都是 mp3 或都是 wav）；" +
+            return new(null, "这些切片里有 m4a/其它格式 —— 面板只能拼 **mp3 与 wav**（都是 mp3 或都是 wav）；" +
                              "m4a 请先在本地导出成 mp3 再传（手机录音默认就是 m4a，很多播放器能直接转）", string.Empty);
         }
 
@@ -87,6 +87,7 @@ public static class VoiceSampleConcatenator
             return new(null, "拼接后的 wav 超过 20MB 上限，请减少切片或缩短时长", string.Empty);
         }
         var gap = new byte[(int)gapBytes];
+        if (bits == 8) Array.Fill(gap, (byte)0x80);
         var total = (int)totalLong;
         var outBuf = new byte[44 + total];
         WriteWavHeader(outBuf, channels, rate, bits, total);

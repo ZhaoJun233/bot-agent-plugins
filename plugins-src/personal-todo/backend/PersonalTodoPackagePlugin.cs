@@ -66,6 +66,8 @@ internal sealed class PersonalTodoCoordinator(IPersonalTodoHostPorts? ports, Act
     internal ToolOutcome ExecuteComplete(string sourceKey, string todoId)
     {
         if (ports is null) return ToolOutcome.Failure("personal_todo_unavailable", "");
+        if (!IsPrivateCandidate(sourceKey))
+            return ToolOutcome.Failure("private_conversation_only", "");
         var res = ports.Complete(sourceKey, todoId);
         return res.Ok
             ? ToolOutcome.Success($"已完成个人待办：{todoId}", $"completed={todoId}")
@@ -75,6 +77,8 @@ internal sealed class PersonalTodoCoordinator(IPersonalTodoHostPorts? ports, Act
     internal ToolOutcome ExecuteDelete(string sourceKey, string todoId)
     {
         if (ports is null) return ToolOutcome.Failure("personal_todo_unavailable", "");
+        if (!IsPrivateCandidate(sourceKey))
+            return ToolOutcome.Failure("private_conversation_only", "");
         var res = ports.Delete(sourceKey, todoId);
         return res.Ok
             ? ToolOutcome.Success($"已删除个人待办：{todoId}", $"deleted={todoId}")
@@ -105,8 +109,8 @@ internal sealed class PersonalTodoTools(PersonalTodoCoordinator coordinator) : I
             FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             []),
         new(new("todo.add", ToolCategory.ConversationRead, "新增个人待办（仅限可靠私聊/工作台）", false, "todo.actions",
-            "title, notes?, priority?, due?", ToolDefaultPolicy.FollowSwitch,
-            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin, PromptVisible: false),
+            "title, notes?, priority(1-3)?, due?", ToolDefaultPolicy.FollowSwitch,
+            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [
                 new("title", Required: true, MinLength: 1, MaxLength: 200),
                 new("notes", Required: false, MinLength: 0, MaxLength: 1000),
@@ -115,11 +119,11 @@ internal sealed class PersonalTodoTools(PersonalTodoCoordinator coordinator) : I
             ]),
         new(new("todo.complete", ToolCategory.ConversationRead, "标记个人待办为已完成并取消关联提醒", false, "todo.actions",
             "todoId", ToolDefaultPolicy.FollowSwitch,
-            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin, PromptVisible: false),
+            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [new("todoId", Required: true, MinLength: 3, MaxLength: 64)]),
         new(new("todo.delete", ToolCategory.ConversationRead, "删除个人待办并取消关联提醒", false, "todo.actions",
             "todoId", ToolDefaultPolicy.FollowSwitch,
-            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin, PromptVisible: false),
+            FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [new("todoId", Required: true, MinLength: 3, MaxLength: 64)])
     ];
 

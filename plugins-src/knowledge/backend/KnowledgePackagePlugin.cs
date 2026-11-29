@@ -103,15 +103,15 @@ internal sealed class KnowledgeTools(KnowledgeCoordinator coordinator) : IToolCo
             FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             []),
         new(new("kb.save", ToolCategory.ConversationRead, "写入本会话知识库笔记（写操作，受记忆污点与档位限制）", false, "knowledge.actions",
-            "title, content", ToolDefaultPolicy.FollowSwitch,
-            FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin, PromptVisible: false),
+            "title, content(<=4000)", ToolDefaultPolicy.FollowSwitch,
+            FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             [
                 new("title", Required: true, MinLength: 1, MaxLength: 80),
                 new("content", Required: true, MinLength: 1, MaxLength: 4000)
             ]),
         new(new("kb.forget", ToolCategory.ConversationRead, "从本会话知识库删除指定 docId", false, "knowledge.actions",
             "docId", ToolDefaultPolicy.FollowSwitch,
-            FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin, PromptVisible: false),
+            FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             [
                 new("docId", Required: true, MinLength: 3, MaxLength: 32)
             ])

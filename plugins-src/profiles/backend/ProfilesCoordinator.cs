@@ -18,6 +18,8 @@ public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposa
     private long _summaryDoneCount;
     private long _summaryFailCount;
     private int _disposed;
+    private int _gateDisposeRequested;
+    private int _gateDisposed;
 
     public ProfilesCoordinator(ProfilesPolicyEngine? policy = null, IProfilesHostPorts? ports = null)
     {
@@ -65,12 +67,16 @@ public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposa
 
     public void EnsureSummaryTimer(bool enabled, int intervalSeconds)
     {
+        var shouldStart = enabled
+            && intervalSeconds > 0
+            && Volatile.Read(ref _disposed) == 0
+            && SummarizationAllowed();
         Timer? previous;
         lock (_timerSync)
         {
             previous = _summaryTimer;
             _summaryTimer = null;
-            if (enabled && intervalSeconds > 0 && Volatile.Read(ref _disposed) == 0 && SummarizationAllowed())
+            if (shouldStart && Volatile.Read(ref _disposed) == 0)
             {
                 _summaryTimer = new Timer(
                     _ => StartSweep(),
@@ -133,6 +139,10 @@ public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposa
                 var acquired = false;
                 try
                 {
+                    if (Volatile.Read(ref _gateDisposeRequested) != 0)
+                    {
+                        break;
+                    }
                     await _summaryGate.WaitAsync().ConfigureAwait(false);
                     acquired = true;
                     if (!SummarizationAllowed())
@@ -185,17 +195,35 @@ public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposa
         finally
         {
             Interlocked.Exchange(ref _summaryRunning, 0);
+            if (Volatile.Read(ref _gateDisposeRequested) != 0)
+            {
+                DisposeSummaryGateOnce();
+            }
         }
     }
 
     internal async Task ShutdownAsync(CancellationToken ct)
     {
         Dispose();
+        using var boundCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        boundCts.CancelAfter(TimeSpan.FromSeconds(10));
         if (Volatile.Read(ref _activeSweep) is { } active)
         {
-            try { await active.WaitAsync(ct).ConfigureAwait(false); } catch { }
+            try { await active.WaitAsync(boundCts.Token).ConfigureAwait(false); } catch { }
         }
-        _summaryGate.Dispose();
+        Volatile.Write(ref _gateDisposeRequested, 1);
+        if (Volatile.Read(ref _summaryRunning) == 0)
+        {
+            DisposeSummaryGateOnce();
+        }
+    }
+
+    private void DisposeSummaryGateOnce()
+    {
+        if (Interlocked.Exchange(ref _gateDisposed, 1) == 0)
+        {
+            _summaryGate.Dispose();
+        }
     }
 
     public void Dispose()
