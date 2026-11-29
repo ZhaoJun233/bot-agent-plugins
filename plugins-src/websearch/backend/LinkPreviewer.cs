@@ -49,36 +49,54 @@ public sealed record LinkPreview(string Url, string? Title, string? Description,
 public sealed partial class LinkPreviewer : ILinkPreviewer
 {
     private const int ReadCap = 256 * 1024;
+    private static readonly TimeSpan NegativeCacheTtl = TimeSpan.FromSeconds(60);
 
-    [GeneratedRegex(@"<meta\s+([^>]+?)/?>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    static LinkPreviewer() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+    [GeneratedRegex(@"<meta\s+([^>]+?)/?>", RegexOptions.IgnoreCase | RegexOptions.Singleline, matchTimeoutMilliseconds: 1000)]
     private static partial Regex MetaRegex();
 
-    [GeneratedRegex(@"<title[^>]*>(?<t>.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    [GeneratedRegex(@"<title[^>]*>(?<t>.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline, matchTimeoutMilliseconds: 1000)]
     private static partial Regex TitleRegex();
 
-    [GeneratedRegex(@"(?<k>[a-zA-Z:]+)\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')")]
+    [GeneratedRegex(@"(?<k>[a-zA-Z:]+)\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)')", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex AttrRegex();
 
-    [GeneratedRegex(@"charset\s*=\s*[""']?\s*(?<c>[\w\-]+)", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"charset\s*=\s*[""']?\s*(?<c>[\w\-]+)", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
     private static partial Regex CharsetRegex();
+
+    private sealed record CacheEntry(LinkPreview? Preview, DateTimeOffset? ExpiresAt);
 
     private readonly IWebPageTransport _pages;
     private readonly Func<ResearchOptions> _settings;
     private readonly Action<string> _log;
-    private readonly ConcurrentDictionary<string, LinkPreview?> _cache = new();
+    private readonly Func<DateTimeOffset> _now;
+    private readonly ConcurrentDictionary<string, CacheEntry> _cache = new();
 
     public LinkPreviewer(IWebPageTransport pages, Func<ResearchOptions> settings, Action<string> log)
+        : this(pages, settings, log, () => DateTimeOffset.UtcNow)
+    {
+    }
+
+    internal LinkPreviewer(IWebPageTransport pages, Func<ResearchOptions> settings, Action<string> log, Func<DateTimeOffset> now)
     {
         _pages = pages;
         _settings = settings;
         _log = log;
+        _now = now;
     }
 
     /// <summary>把一批链接的标题/摘要拼成给模型看的说明；全都拿不到时返回 null。</summary>
     public async Task<string?> DescribeAsync(IReadOnlyList<string> urls, CancellationToken ct)
     {
-        var lines = new List<string>();
-        foreach (var url in urls)
+        var maxLinks = Math.Clamp(_settings().LinkPreviewMax, 0, 5);
+        if (maxLinks == 0)
+        {
+            return null;
+        }
+
+        var lines = new List<string>(maxLinks);
+        foreach (var url in urls.Take(maxLinks))
         {
             var preview = await PreviewAsync(url, ct);
             if (preview is not null && (!string.IsNullOrWhiteSpace(preview.Title) || !string.IsNullOrWhiteSpace(preview.Description)))
@@ -95,7 +113,7 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
         return "群里消息里的链接（机器人已经打开看过）：\n" + string.Join("\n", lines);
     }
 
-    /// <summary>取一个链接的标题/摘要（失败返回 null，且会被缓存住不再重试）。</summary>
+    /// <summary>取一个链接的标题/摘要（失败返回 null，负缓存短时生效以避免永久锁死瞬时故障）。</summary>
     public async Task<LinkPreview?> PreviewAsync(string url, CancellationToken ct)
     {
         var settings = _settings();
@@ -104,15 +122,16 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
             return null;
         }
 
-        if (_cache.TryGetValue(url, out var cached))
+        var now = _now();
+        if (_cache.TryGetValue(url, out var cached) && (cached.ExpiresAt is null || now < cached.ExpiresAt.Value))
         {
-            return cached;
+            return cached.Preview;
         }
 
         if (!_pages.TryValidate(url, out var uri, out var reason))
         {
             _log($"[Link] 跳过 {Shorten(url)}（{reason}）");
-            _cache[url] = null;
+            StoreCache(url, null);
             return null;
         }
 
@@ -123,11 +142,11 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
             cts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(settings.LinkPreviewTimeoutSeconds, 2, 30)));
 
             var resp = await _pages.GetAsync(new WebPageRequest(uri, ReadCap,
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/122 Safari/537.36", "zh-CN,zh;q=0.9,en;q=0.8"), cts.Token);
+                WebSearchService.ResolvePageUserAgent(uri), "zh-CN,zh;q=0.9,en;q=0.8"), cts.Token);
             if (!resp.IsSuccessStatusCode)
             {
                 _log($"[Link] {Shorten(url)} 返回 {(int)resp.StatusCode}");
-                _cache[url] = null;
+                StoreCache(url, null);
                 return null;
             }
 
@@ -142,14 +161,19 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
             _log($"[Link] 取 {Shorten(url)} 失败: {ex.GetType().Name} {ex.Message}");
         }
 
-        // 缓存成功的与失败的都记（失败也记 = 不反复重试）
+        StoreCache(url, result);
+        return result;
+    }
+
+    private void StoreCache(string url, LinkPreview? preview)
+    {
         if (_cache.Count > 500)
         {
             _cache.Clear();
         }
 
-        _cache[url] = result;
-        return result;
+        var expiresAt = preview is null ? _now() + NegativeCacheTtl : (DateTimeOffset?)null;
+        _cache[url] = new CacheEntry(preview, expiresAt);
     }
 
     /// <summary>从 HTML 里取标题/摘要/站点名。取不到标题时返回 null。</summary>
@@ -158,40 +182,47 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
         var html = Decode(body);
         string? title = null, description = null, siteName = null;
 
-        foreach (Match meta in MetaRegex().Matches(html))
+        try
         {
-            var attrs = ReadAttrs(meta.Groups[1].Value);
-            var key = (attrs.GetValueOrDefault("property") ?? attrs.GetValueOrDefault("name") ?? string.Empty).ToLowerInvariant();
-            var content = attrs.GetValueOrDefault("content");
-            if (string.IsNullOrWhiteSpace(content))
+            foreach (Match meta in MetaRegex().Matches(html))
             {
-                continue;
+                var attrs = ReadAttrs(meta.Groups[1].Value);
+                var key = (attrs.GetValueOrDefault("property") ?? attrs.GetValueOrDefault("name") ?? string.Empty).ToLowerInvariant();
+                var content = attrs.GetValueOrDefault("content");
+                if (string.IsNullOrWhiteSpace(content))
+                {
+                    continue;
+                }
+
+                switch (key)
+                {
+                    case "og:title":
+                        title ??= content;
+                        break;
+                    case "og:description":
+                        description ??= content;
+                        break;
+                    case "description":
+                        description ??= content;
+                        break;
+                    case "og:site_name":
+                        siteName ??= content;
+                        break;
+                }
             }
 
-            switch (key)
+            if (string.IsNullOrWhiteSpace(title))
             {
-                case "og:title":
-                    title ??= content;
-                    break;
-                case "og:description":
-                    description ??= content;
-                    break;
-                case "description":
-                    description ??= content;
-                    break;
-                case "og:site_name":
-                    siteName ??= content;
-                    break;
+                var m = TitleRegex().Match(html);
+                if (m.Success)
+                {
+                    title = m.Groups["t"].Value;
+                }
             }
         }
-
-        if (string.IsNullOrWhiteSpace(title))
+        catch (RegexMatchTimeoutException)
         {
-            var m = TitleRegex().Match(html);
-            if (m.Success)
-            {
-                title = m.Groups["t"].Value;
-            }
+            // Keep metadata extracted prior to regex timeout.
         }
 
         title = Clean(title, 120);
@@ -220,7 +251,14 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
         }
 
         var text = WebUtility.HtmlDecode(raw);
-        text = Regex.Replace(text, @"\s+", " ").Trim();
+        try
+        {
+            text = Regex.Replace(text, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            text = text.Trim();
+        }
         if (text.Length == 0)
         {
             return null;
@@ -230,12 +268,20 @@ public sealed partial class LinkPreviewer : ILinkPreviewer
     }
 
     /// <summary>
-    /// 按页面自己声明的编码解码（没有 GBK 编解码provider 时退化 UTF-8 —— 现代站点基本都是 UTF-8）。
+    /// 按页面自己声明的编码解码（支持 GBK/GB18030 等扩展 codepage，无法识别时回退 UTF-8）。
     /// </summary>
     private static string Decode(byte[] body)
     {
         var head = Encoding.ASCII.GetString(body, 0, Math.Min(body.Length, 2048));
-        var charset = CharsetRegex().Match(head).Groups["c"].Value;
+        string charset;
+        try
+        {
+            charset = CharsetRegex().Match(head).Groups["c"].Value;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            charset = string.Empty;
+        }
         var encoding = Encoding.UTF8;
         if (charset.Length > 0 && !charset.Equals("utf-8", StringComparison.OrdinalIgnoreCase) &&
             !charset.Equals("utf8", StringComparison.OrdinalIgnoreCase))
