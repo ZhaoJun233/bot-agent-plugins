@@ -1,0 +1,22 @@
+{
+  "Id": "preset.feature.music",
+  "Version": "1.1.1",
+  "EntryAssembly": "BotAgent.Package.Music.dll",
+  "EntryType": "BotAgent.Packages.Music.MusicPackagePlugin",
+  "Sha256": "bc684dc0f500e87c3a619f9dc74871d18e620e2cf9081be9c783d86b84d25a17",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.music-1.1.1/preset.feature.music-1.1.1.zip",
+  "ApiVersion": 1,
+  "TargetFramework": "net10.0",
+  "MinimumHostVersion": "1.4.0",
+  "Permissions": [],
+  "Dependencies": [],
+  "Settings": [],
+  "SharedContracts": [
+    {
+      "Name": "BotAgent.Music.Contracts",
+      "Version": "1.0.0.0",
+      "Sha256": "2015a982a2d71ddebb72925cc223eb13da59d4eda02f4828d8bd32d77abd0ac7",
+      "Owner": "preset.feature.music"
+    }
+  ]
+}
