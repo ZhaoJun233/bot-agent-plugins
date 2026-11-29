@@ -29,7 +29,7 @@ public sealed partial class WebSearchService : IWebSearch
     private readonly Action<string> _log;
     private readonly IToolExecution? _circuit;
 
-    [GeneratedRegex(@"<a\s+[^>]*href\s*=\s*""(?<u>[^""]+)""[^>]*>(?<t>[\s\S]*?)</a>", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<a\s+[^>]*href\s*=\s*""(?<u>[^""]+)""[^>]*>(?<t>[\s\S]*?)</a>", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LinkRegex();
 
     public WebSearchService(IGroundedTextModel model, IWebPageTransport pages, Func<ResearchOptions> settings,
@@ -115,7 +115,12 @@ public sealed partial class WebSearchService : IWebSearch
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (OperationCanceledException) { return (null, "model_timeout"); }
-        catch (Exception) { return (null, "model_operation_failed"); }
+        catch (Exception ex)
+        {
+            var typeName = ex.GetType().Name;
+            _log($"[Search] 模型搜索异常：{typeName}");
+            return (null, $"model_operation_failed:{typeName}");
+        }
     }
 
     /// <summary>来源只留标题给模型；完整地址不进入后续聊天提示词。</summary>
@@ -327,30 +332,43 @@ public sealed partial class WebSearchService : IWebSearch
     {
         var hits = new List<WebSearchHit>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (Match m in LinkRegex().Matches(body))
+        try
         {
-            var href = WebUtility.HtmlDecode(m.Groups["u"].Value);
-            var title = HtmlText.ToPlainText(m.Groups["t"].Value);
-            if (title.Length < 4 || href.StartsWith('#') || href.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+            foreach (Match m in LinkRegex().Matches(body))
             {
-                continue;
-            }
+                var href = WebUtility.HtmlDecode(m.Groups["u"].Value);
+                var title = HtmlText.ToPlainText(m.Groups["t"].Value);
+                if (title.Length < 4 || href.StartsWith('#') || href.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
 
-            if (!Uri.TryCreate(uri, href, out var abs))
-            {
-                continue;
-            }
+                if (!Uri.TryCreate(uri, href, out var abs))
+                {
+                    continue;
+                }
 
-            if (!seen.Add(abs.ToString()))
-            {
-                continue;
-            }
+                if (!string.Equals(abs.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(abs.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
 
-            hits.Add(new WebSearchHit(HtmlText.Clip(title, 120), abs.ToString(), string.Empty));
-            if (hits.Count >= limit)
-            {
-                break;
+                if (!seen.Add(abs.ToString()))
+                {
+                    continue;
+                }
+
+                hits.Add(new WebSearchHit(HtmlText.Clip(title, 120), abs.ToString(), string.Empty));
+                if (hits.Count >= limit)
+                {
+                    break;
+                }
             }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // Keep hits collected prior to regex timeout.
         }
 
         return hits;
@@ -416,22 +434,49 @@ public sealed partial class WebSearchService : IWebSearch
         }
     }
 
-    private const string BrowserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/122 Safari/537.36";
-    private const string ApiUserAgent = "BotAgent/1.5 (+https://github.com/ZhaoJun233/bot-agent)";
+    internal const string DefaultBrowserUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    internal const string DefaultApiUserAgent = "BotAgent/1.5 (+https://github.com/ZhaoJun233/bot-agent)";
+
+    private static readonly string[] WikimediaDomains =
+    [
+        "wikipedia.org",
+        "wikimedia.org",
+        "wiktionary.org",
+        "wikidata.org",
+        "wikisource.org"
+    ];
+
+    internal static bool IsWikimediaHost(Uri target)
+    {
+        var host = target.Host;
+        foreach (var domain in WikimediaDomains)
+        {
+            if (host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+                host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static string ResolvePageUserAgent(Uri target)
+        => IsWikimediaHost(target) ? DefaultApiUserAgent : DefaultBrowserUserAgent;
 
     private static bool UsesApiUserAgent(string sourceName, Uri target)
         => sourceName.StartsWith("wiki", StringComparison.OrdinalIgnoreCase)
            || sourceName.StartsWith("searx", StringComparison.OrdinalIgnoreCase)
            || sourceName.StartsWith("json", StringComparison.OrdinalIgnoreCase)
-           || target.Host.EndsWith(".wikipedia.org", StringComparison.OrdinalIgnoreCase)
-           || target.Host.EndsWith(".wikimedia.org", StringComparison.OrdinalIgnoreCase);
+           || IsWikimediaHost(target);
 
     private static WebPageRequest CreateSearchSourceRequest(string sourceName, Uri target, int? limit = null)
-        => new(target, limit, UsesApiUserAgent(sourceName, target) ? ApiUserAgent : BrowserUserAgent,
+        => new(target, limit, UsesApiUserAgent(sourceName, target) ? DefaultApiUserAgent : DefaultBrowserUserAgent,
             "zh-CN,zh;q=0.9,en;q=0.8");
 
     /// <summary>页面请求不携带模型鉴权；安全传输负责逐跳重建。</summary>
     private static WebPageRequest CreatePageRequest(Uri target, int? limit = null)
-        => new(target, limit, BrowserUserAgent, "zh-CN,zh;q=0.9,en;q=0.8");
+        => new(target, limit, ResolvePageUserAgent(target), "zh-CN,zh;q=0.9,en;q=0.8");
 
 }

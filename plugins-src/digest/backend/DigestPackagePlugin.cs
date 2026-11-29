@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
 using BotAgent.Domain.Permissions;
@@ -114,7 +115,7 @@ internal sealed class DigestTools(DigestCoordinator coordinator) : IToolContribu
 {
     public ToolDefinition[] DescribeTools() =>
     [
-        new(new("chat.digest", ToolCategory.WebRead, "总结本会话讨论与待办", true, "digest.actions",
+        new(new("chat.digest", ToolCategory.ConversationRead, "总结本会话讨论与待办", true, "digest.actions",
             "count?, hours?, focus?", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Digest, Origin: ToolOrigin.Plugin),
             [
@@ -136,22 +137,33 @@ internal sealed class DigestTools(DigestCoordinator coordinator) : IToolContribu
         int? count = null;
         if (call.Arguments.TryGetPropertyValue("count", out var countNode) && countNode is not null)
         {
-            if (!int.TryParse(countNode.GetValue<string>(), out var parsedCount) || parsedCount is < 1 or > 500)
-                return ToolOutcome.Failure("bad_range:count", "");
-            count = parsedCount;
+            var rawCount = countNode.GetValue<string>().Trim();
+            if (rawCount.Length > 0)
+            {
+                if (!int.TryParse(rawCount, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCount)
+                    || parsedCount is < 10 or > 200)
+                    return ToolOutcome.Failure("bad_range:count", "");
+                count = parsedCount;
+            }
         }
 
         int? hours = null;
         if (call.Arguments.TryGetPropertyValue("hours", out var hoursNode) && hoursNode is not null)
         {
-            if (!int.TryParse(hoursNode.GetValue<string>(), out var parsedHours) || parsedHours is < 1 or > 720)
-                return ToolOutcome.Failure("bad_range:hours", "");
-            hours = parsedHours;
+            var rawHours = hoursNode.GetValue<string>().Trim();
+            if (rawHours.Length > 0)
+            {
+                if (!int.TryParse(rawHours, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedHours)
+                    || parsedHours is < 1 or > 168)
+                    return ToolOutcome.Failure("bad_range:hours", "");
+                hours = parsedHours;
+            }
         }
 
-        var focus = call.Arguments.TryGetPropertyValue("focus", out var focusNode) && focusNode is not null
+        var rawFocus = call.Arguments.TryGetPropertyValue("focus", out var focusNode) && focusNode is not null
             ? focusNode.GetValue<string>().Trim()
             : null;
+        var focus = string.IsNullOrEmpty(rawFocus) ? null : rawFocus;
 
         var (ok, summary, reason) = await coordinator.SummarizeAsync(sourceKey, count, hours, focus, ct).ConfigureAwait(false);
         if (!ok)

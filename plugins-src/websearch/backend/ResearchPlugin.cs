@@ -47,7 +47,7 @@ public class ResearchPlugin : IBotPlugin, IPluginContributionSource
                 ?? (configuration is null ? throw new InvalidOperationException("research_options_missing")
                     : () => ResearchSettings.Interpret(configuration.Read()));
             search = new WebSearchService(model, pages, options, log, execution);
-            _links = new LinkPreviewer(pages, options, log);
+            _links = new LinkPreviewer(pages, options, log, () => clock.Now);
         }
         _research = new ResearchCoordinator(search, log, () => clock.Now);
         _tools = new ResearchTools(_research);

@@ -81,8 +81,8 @@ internal sealed class DocumentTools(DocumentCoordinator coordinator) : IToolCont
 {
     public ToolDefinition[] DescribeTools() =>
     [
-        new(new("doc.read", ToolCategory.WebRead, "读取会话文档或文档链接", true, "documents.actions",
-            "source（latest/文件名/URL）, section?", ToolDefaultPolicy.FollowSwitch,
+        new(new("doc.read", ToolCategory.WebRead, "读取会话文档或文档链接（source 支持 latest/文件名/URL）", true, "documents.actions",
+            "source, section?", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Documents, Origin: ToolOrigin.Plugin),
             [
                 new("source", Required: true, MinLength: 1, MaxLength: 500),
