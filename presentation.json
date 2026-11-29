@@ -110,6 +110,43 @@
       }
     },
     {
+      "Id": "preset.feature.digest",
+      "Version": "1.1.1",
+      "PackageSha256": "3da457bd58a45f19e7afdfefa6241e36a6b3976581ce6d68f41d40fa57c1bd07",
+      "Metadata": {
+        "Name": "会话纪要",
+        "Summary": "按条数或时间窗口生成群聊与会话内容汇总纪要。",
+        "Description": "面向活跃会话提供可控冷却时间的聊天记录回顾与要点归纳工具，帮助成员快速把握历史讨论脉络。",
+        "Category": "会话策略",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可在工具调用或聊天场景中触发会话纪要生成。",
+        "RiskNotice": "生成纪要会消耗主模型或接地模型额度，请结合同会话冷却与最大回溯窗口控制频次。",
+        "Configuration": "可在插件设置中调整默认汇总消息条数、最大回溯小时数以及同会话冷却秒数。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：将空白可选 count/hours 视作未提供使用默认值；统一校验上限为 count 10..200、hours 1..168；修正 ToolCategory 为 ConversationRead；移除未使用的 model.grounded-text 权限声明。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute；仅访问宿主注入的当前会话上下文端口，不外传未授权会话。",
+        "Tags": [
+          "会话纪要",
+          "会话策略",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "3da457bd58a45f19e7afdfefa6241e36a6b3976581ce6d68f41d40fa57c1bd07",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T07:03:00Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "97c24c0b7019617110dd6af2b7d74604a3982cb1"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.documents",
       "Version": "1.1.0",
       "PackageSha256": "45f3415be7abf3391ea377313d91affc2a5dab248539aa501926b5e716138fff",
@@ -143,6 +180,43 @@
           "ReviewedAt": "2026-11-24T11:10:42Z",
           "Notes": "维护者已核验 1.1.0 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产哈希一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "f0d03b5bcfe0b2ce8ca5afb0b933af8b24fb31bd"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.documents",
+      "Version": "1.1.1",
+      "PackageSha256": "6712f9062c6dadbc8457f625133d96922eb3cba09987c44cd938f6ae85a8fc31",
+      "Metadata": {
+        "Name": "文档与附件提取",
+        "Summary": "从入站 PDF、文本与办公文档提取纯文本内容。",
+        "Description": "解析群聊或私聊上传的文档附件，支持基于文件魔数与大小限制的安全提取，并为模型提供受边界约束的文档阅读工具。",
+        "Category": "检索与工具",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可在会话设置中开启文档提取并调用文档阅读工具。",
+        "RiskNotice": "解析外部文档内容前会校验大小与魔数，但文档文本仍属于不可信外部输入。",
+        "Configuration": "可在插件设置中配置入站自动摘取首屏、单文件最大字节数（上限 10 MiB）及单次提取最大字符数。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：精简 doc.read 参数提示为 source, section?；PdfTextExtractor 降低总解压上限至 24 MiB 并限制流数量（256）、顶层安全捕获异常、严格十六进制过滤与 TryParse、CMap 正则超时与代理项/码位越界校验；StripHtml 正则补齐 1s 超时回退。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 network.public-read（按安全 URL 获取文档）与 tools.execute；受宿主私有网段屏蔽与大小上限约束。",
+        "Tags": [
+          "文档解析",
+          "检索与工具",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "6712f9062c6dadbc8457f625133d96922eb3cba09987c44cd938f6ae85a8fc31",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T07:03:00Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "97c24c0b7019617110dd6af2b7d74604a3982cb1"
         }
       }
     },
@@ -578,6 +652,42 @@
           "ReviewedAt": "2026-11-28T08:59:00Z",
           "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "09b77e393104df6adc318cfad47378caf1141c19"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.websearch",
+      "Version": "1.1.2",
+      "PackageSha256": "330e3bd7600a8140bfa271ad7f307d153730f786fe10907486e14457282cad73",
+      "Metadata": {
+        "Name": "联网研究与链接摘要",
+        "Summary": "联网检索、链接摘要及引用整合。",
+        "Description": "宿主工具链提供网页检索、短文本摘要与引用整合；市场条目不授予额外联网权限。",
+        "Category": "检索与工具",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "配置可用的检索服务后，由宿主在允许的任务中调用。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "查询和链接可能交给外部服务，网页内容属于不可信输入。",
+        "Configuration": "配置检索服务与联网能力开关；密钥只通过安全设置入口管理。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.2：ResearchCoordinator 冷却原子锁与 256 会话 LRU 上限、失败搜索/读页不再污染跨轮笔记；统一现代浏览器 UA 与 Wikimedia 全族 ApiUserAgent；ParseGenericHtml 仅收 http/https；模型搜索异常记录脱敏类型；LinkPreviewer 增加 60s 负缓存 TTL 与 LinkPreviewMax 上限；HtmlText/LinkPreviewer 支持 GBK/CodePages 解码与正则超时。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明权限：network.public-read, model.grounded-text, tools.execute；仍受宿主官方白名单与端口作用域约束。",
+        "Tags": [
+          "检索与工具",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.2",
+          "Sha256": "330e3bd7600a8140bfa271ad7f307d153730f786fe10907486e14457282cad73",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T07:03:00Z",
+          "Notes": "维护者已核验 1.1.2 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "97c24c0b7019617110dd6af2b7d74604a3982cb1"
         }
       }
     }
