@@ -258,6 +258,43 @@
       }
     },
     {
+      "Id": "preset.feature.knowledge",
+      "Version": "1.1.1",
+      "PackageSha256": "ae7664ea81d4cc0eeb9eb4009fe26b5203942e9706c0fa297855881311894017",
+      "Metadata": {
+        "Name": "知识库沉淀",
+        "Summary": "按会话作用域存储、分块检索与管理轻量知识文档。",
+        "Description": "提供基于宿主受控存储的知识库导入、分段切片与关键词 Top-K 检索能力，支持在对话中引用已有资料。",
+        "Category": "记忆与隐私",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可通过工具写入并检索当前会话作用域内的知识文档。",
+        "RiskNotice": "知识库文档仅存储在当前宿主实例目录中，请在导入前确认成员信息与文档合规边界。",
+        "Configuration": "可在插件设置中调整单会话最大文档数、分块最大字符数及默认检索返回片段数。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：以 PromptVisible=true 暴露 kb.save 与 kb.forget 工具（受宿主能力与审批门禁约束），并将 content 参数边界收紧至 1..4000 字符。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute；数据读写完全经宿主作用域端口隔离，不直接暴露底层数据库连接。",
+        "Tags": [
+          "知识库",
+          "记忆与隐私",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "ae7664ea81d4cc0eeb9eb4009fe26b5203942e9706c0fa297855881311894017",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.music",
       "Version": "1.1.0",
       "PackageSha256": "54a3d91f789f741cf0c79245a5ce5f9372ba1a3b319180a3ac6418b008e8e51b",
@@ -290,6 +327,42 @@
           "ReviewedAt": "2026-11-24T11:10:42Z",
           "Notes": "维护者已核验 1.1.0 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产哈希一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "f0d03b5bcfe0b2ce8ca5afb0b933af8b24fb31bd"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.music",
+      "Version": "1.1.1",
+      "PackageSha256": "bc684dc0f500e87c3a619f9dc74871d18e620e2cf9081be9c783d86b84d25a17",
+      "Metadata": {
+        "Name": "点歌与音乐分享",
+        "Summary": "音乐卡片、点歌与音频解析入口。",
+        "Description": "宿主内置音乐能力的开关与配置入口，支持群聊音乐卡片解析及音乐分享；预设自身不包含独立处理器。",
+        "Category": "音频与媒体",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在插件配置中启用音乐能力并配置音乐服务，再通过宿主支持的点歌交互使用。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "音乐服务可能联网并处理歌曲请求，实际行为由宿主负责。",
+        "Configuration": "配置音乐服务地址与相关能力开关；不在市场资料中保存服务密钥。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：使用 Uri.EscapeDataString 编码请求参数；为会话音乐状态补齐容量上限与淘汰逻辑；在 AddNote 补充长度截断。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "音频与媒体",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "bc684dc0f500e87c3a619f9dc74871d18e620e2cf9081be9c783d86b84d25a17",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
         }
       }
     },
@@ -331,6 +404,43 @@
       }
     },
     {
+      "Id": "preset.feature.personal-todo",
+      "Version": "1.1.1",
+      "PackageSha256": "00c7cf15209ff07800e14e0d018652f172eddc856bfd5558c9441157672573d3",
+      "Metadata": {
+        "Name": "个人待办",
+        "Summary": "私聊与个人工作区作用域的待办事项收集、完成与清理。",
+        "Description": "为个人私聊和专属工作区提供轻量任务清单与关联提醒能力，并包含只读来源约束的独立管理弹窗。",
+        "Category": "自动化与效率",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可在私聊或个人工作区中通过工具及弹窗维护待办事项。",
+        "RiskNotice": "仅限个人工作区与私聊访问，不会向群聊暴露个人待办记录。",
+        "Configuration": "可在插件设置中调整单人最大待办数量上限（最高 256 项）。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：以 PromptVisible=true 暴露待办管理工具；在 ExecuteComplete 与 ExecuteDelete 强制校验 IsPrivateCandidate 所有者隔离；校验 priority 范围（1..3）；设置面板前端补充发送 zba.ui.ready。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute 及受限 UI 动作 todo.list/save/delete；严格限定仅在私聊及 owner 工作区生效。",
+        "Tags": [
+          "个人待办",
+          "自动化与效率",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "00c7cf15209ff07800e14e0d018652f172eddc856bfd5558c9441157672573d3",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.poke",
       "Version": "1.1.0",
       "PackageSha256": "fe2e4e87dcb8c33db8ce92b60eb9b65bc96980c74420b960e69e75449caf291e",
@@ -367,6 +477,42 @@
       }
     },
     {
+      "Id": "preset.feature.poke",
+      "Version": "1.1.1",
+      "PackageSha256": "10e474814cdd83d0335587f36b617db1442b8d844042a1df64f10eb1eea467cd",
+      "Metadata": {
+        "Name": "戳一戳",
+        "Summary": "戳一戳事件互动与防刷屏。",
+        "Description": "宿主处理戳一戳事件及消息协议，预设提供这项能力的开关入口。",
+        "Category": "会话互动",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "启用后由支持戳一戳事件的协议端触发互动。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "效果依赖协议端能力与宿主防刷屏策略，不保证所有平台支持。",
+        "Configuration": "通过对应插件配置设置启用状态与可用互动选项。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：为每会话戳一戳状态补齐 24 小时 TTL 清理与 4096 条上限淘汰。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "会话互动",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "10e474814cdd83d0335587f36b617db1442b8d844042a1df64f10eb1eea467cd",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.profiles",
       "Version": "1.1.0",
       "PackageSha256": "3dbaacfe04b2990885afe88f0d01f052388c7c43ff763052b2bb1338dc243480",
@@ -399,6 +545,42 @@
           "ReviewedAt": "2026-11-24T11:10:42Z",
           "Notes": "维护者已核验 1.1.0 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产哈希一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "f0d03b5bcfe0b2ce8ca5afb0b933af8b24fb31bd"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.profiles",
+      "Version": "1.1.1",
+      "PackageSha256": "a03595e76e8f30cd712376a5b0bfd76eb069af63266777be70c01766b93d2284",
+      "Metadata": {
+        "Name": "人物画像",
+        "Summary": "成员画像与长期记忆配置入口。",
+        "Description": "宿主可抽样整理成员特征并更新长期记忆；预设本身仅提供配置与状态。",
+        "Category": "记忆与隐私",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "了解隐私影响后，在画像相关配置入口启用和管理。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "涉及真实成员信息和长期存储；仅在有正当权限时启用，验证必须使用合成数据。",
+        "Configuration": "配置画像开关及宿主提供的采样选项；市场不展示成员档案或原始内容。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：将宿主端口调用移出 _timerSync 锁区，并延迟且安全地释放 _summaryGate。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "记忆与隐私",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "a03595e76e8f30cd712376a5b0bfd76eb069af63266777be70c01766b93d2284",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
         }
       }
     },
@@ -440,6 +622,43 @@
       }
     },
     {
+      "Id": "preset.feature.scheduler",
+      "Version": "1.1.1",
+      "PackageSha256": "e1d78980f2b7aa4d57e0300ef6ccdc983f79a7d1598ca05a17c9f9a907301444",
+      "Metadata": {
+        "Name": "定时任务与提醒",
+        "Summary": "基于 Cron 表达式与时区校验的定时提醒与周期任务管理。",
+        "Description": "支持一次性提醒与受最小间隔约束的周期性提醒，附带独立沙箱管理弹窗用于查看、新建、启停与检查执行历史。",
+        "Category": "自动化与效率",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可通过对话框工具或配套 UI 弹窗创建并管理提醒任务。",
+        "RiskNotice": "周期任务会按设定频率主动触发投递，请避免在多人高频群聊设置过密触发。",
+        "Configuration": "可在插件设置中限制单会话最大任务数、全局最大活跃任务数与周期任务最小间隔（不少于 5 分钟）。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：以 PromptVisible=true 暴露提醒管理工具（受宿主能力与审批门禁约束）；设置面板前端补充发送 zba.ui.ready 以同步宿主握手状态。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute 及受限 UI 动作 scheduler.list/save/delete/runs；提醒投递受宿主冷却与会话策略限制。",
+        "Tags": [
+          "定时提醒",
+          "自动化与效率",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "e1d78980f2b7aa4d57e0300ef6ccdc983f79a7d1598ca05a17c9f9a907301444",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.stickers",
       "Version": "1.1.0",
       "PackageSha256": "5baf1b0e50905b2c5e16c64a6369ac8d2e4bb7afe6a55247174c7ebd4dec59bb",
@@ -472,6 +691,42 @@
           "ReviewedAt": "2026-11-24T11:10:42Z",
           "Notes": "维护者已核验 1.1.0 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产哈希一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "f0d03b5bcfe0b2ce8ca5afb0b933af8b24fb31bd"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.stickers",
+      "Version": "1.1.1",
+      "PackageSha256": "a245a8bdf38af915ba072c286db3d482b534d22635d787f2afe92fb60afc44b1",
+      "Metadata": {
+        "Name": "表情包",
+        "Summary": "表情包收录、标签与协同发送入口。",
+        "Description": "宿主可学习收录表情图片、提取标签并按语境发送；预设提供配置入口，魔数校验不是内容安全保证。",
+        "Category": "会话互动",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在表情包管理与配置入口启用后，按宿主的收录和发送策略使用。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "涉及图片处理与存储；启用前确认图片隐私和内容审核策略。",
+        "Configuration": "配置表情包学习、审核与发送策略；请使用合成图片验证。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：使用 Volatile 保护 _disposed 标志；在 DrainDescribeAsync 补齐退避等待；初始化 _lastCurateAt；为 _lastSent 会话状态补齐容量上限与淘汰逻辑。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "会话互动",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "a245a8bdf38af915ba072c286db3d482b534d22635d787f2afe92fb60afc44b1",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
         }
       }
     },
@@ -512,6 +767,42 @@
       }
     },
     {
+      "Id": "preset.feature.token-quota",
+      "Version": "1.1.1",
+      "PackageSha256": "fec73ecacf71fb25e525393b1aa5fea5c2e451a219bc499e6e00c9dccf8477e1",
+      "Metadata": {
+        "Name": "Token 配额",
+        "Summary": "限制每日 Token 消耗的宿主记账能力。",
+        "Description": "内置配额守卫维护群聊的日配额与已用额度；不包含独立可下载的计费或支付插件。",
+        "Category": "用量与治理",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在配额配置入口设置上限，宿主按既有记账规则统计。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "统计和限额口径依赖宿主记账实现，不是第三方账单或扣费保证。",
+        "Configuration": "配置每日配额和相关启用状态；市场只显示描述，不读取真实群配额。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：将 ReadManagement、GetQuota 与额度检查等只读查询切至 _data.Read；收紧 TryParseExact UTC 时间格式校验；为幂等回执缓存设置 4096 条上限并按 FIFO 淘汰。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "用量与治理",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "fec73ecacf71fb25e525393b1aa5fea5c2e451a219bc499e6e00c9dccf8477e1",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.vibes",
       "Version": "1.1.0",
       "PackageSha256": "0d277652dfebe8e6c840ca2ab62f5e702662bfa6205cd247c4d9fafc55166606",
@@ -548,6 +839,42 @@
       }
     },
     {
+      "Id": "preset.feature.vibes",
+      "Version": "1.1.1",
+      "PackageSha256": "5c9495097b86ed6ff67a24232b4aaa1a71977ccf5eb9d0d52035da04562db07d",
+      "Metadata": {
+        "Name": "群聊氛围",
+        "Summary": "主动开口与话题互动的配置入口。",
+        "Description": "宿主内置群聊活跃策略入口，结合冷却与话题引导决定互动；并非独立调度插件。",
+        "Category": "会话策略",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在配置入口启用并设置宿主当前支持的活跃策略。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "可能增加群聊主动消息；效果由宿主策略决定，勿将配置描述视作精确概率承诺。",
+        "Configuration": "使用现有策略设置；本阶段不修改回复节奏、等待或概率契约。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：在读取氛围状态时自动清理过期条目，并补齐 4096 条上限淘汰。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "会话策略",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "5c9495097b86ed6ff67a24232b4aaa1a71977ccf5eb9d0d52035da04562db07d",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.voice",
       "Version": "1.1.0",
       "PackageSha256": "5d08c23b04ba738341920812eac30526da682db71693fe8a86ff0e67d78b5d52",
@@ -580,6 +907,42 @@
           "ReviewedAt": "2026-11-24T11:10:42Z",
           "Notes": "维护者已核验 1.1.0 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产哈希一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "f0d03b5bcfe0b2ce8ca5afb0b933af8b24fb31bd"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.voice",
+      "Version": "1.1.1",
+      "PackageSha256": "fb1562fe90b829faac819857e9613f9acbf75464a54d094dfd40e631208847f1",
+      "Metadata": {
+        "Name": "语音合成",
+        "Summary": "通过外部 TTS 服务生成语音。",
+        "Description": "提供宿主 TTS 能力的配置入口，支持语音表达及会话级防连发控制，不是本地语音模型安装包。",
+        "Category": "音频与媒体",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "先配置并启用云端 TTS，再在宿主支持语音的会话中使用。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "待合成文本可能发送至外部 TTS 服务；协议端负责语音格式转换。",
+        "Configuration": "配置音色、TTS 服务地址与语音开关；服务凭据从安全配置入口设置。",
+        "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+        "Changelog": "1.1.1：修正 mm4a 扩展名拼写为 m4a；将 8-bit PCM 静音填充值修正为 0x80；为 _lastSent 会话状态补齐容量上限与淘汰逻辑。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "音频与媒体",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "1.1.1",
+          "Sha256": "fb1562fe90b829faac819857e9613f9acbf75464a54d094dfd40e631208847f1",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-11-29T14:06:28Z",
+          "Notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60"
         }
       }
     },

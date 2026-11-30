@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "Id": "preset.feature.personal-todo",
+    "Version": "1.1.1",
+    "EntryAssembly": "BotAgent.Package.PersonalTodo.dll",
+    "EntryType": "BotAgent.Packages.Todo.PersonalTodoPackagePlugin",
+    "Sha256": "00c7cf15209ff07800e14e0d018652f172eddc856bfd5558c9441157672573d3",
+    "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.personal-todo-1.1.1/preset.feature.personal-todo-1.1.1.zip",
+    "ApiVersion": 1,
+    "TargetFramework": "net10.0",
+    "MinimumHostVersion": "1.4.0",
+    "Permissions": [
+      "tools.execute"
+    ],
+    "Dependencies": [],
+    "Settings": [
+      {
+        "Key": "maxTodosPerOwner",
+        "Label": "单人最大待办数量（上限 256）",
+        "Type": "number",
+        "DefaultValue": "256",
+        "Required": false,
+        "NumberConstraints": {
+          "Minimum": 16,
+          "Maximum": 256,
+          "Integer": true
+        }
+      }
+    ],
+    "ToolApiVersion": 1,
+    "SharedContracts": [
+      {
+        "Name": "BotAgent.PersonalTodo.Contracts",
+        "Version": "1.0.0.0",
+        "Sha256": "0fb742502c0ebbdcaad8b19a26562bf8ad7ccd0810e23b2bb43fec1304c396ce",
+        "Owner": "preset.feature.personal-todo"
+      }
+    ],
+    "Ui": {
+      "ContractVersion": 1,
+      "Entry": "web/index.html",
+      "Assets": [
+        {
+          "Path": "web/index.html",
+          "Sha256": "f71e24577894c82cbaa05b4e1b60fabc0d68ca65a96c4cb8ea0a1460a22bdce5",
+          "ContentType": "text/html; charset=utf-8"
+        },
+        {
+          "Path": "web/todo-runtime.js",
+          "Sha256": "06587132864aa2f2c48ba95adb12be5dc56c688129d284f65d809f53e6936d30",
+          "ContentType": "text/javascript; charset=utf-8"
+        }
+      ],
+      "AllowedActions": [
+        "todo.list",
+        "todo.save",
+        "todo.delete",
+        "dialog.close"
+      ],
+      "Kind": "dialog",
+      "Title": "个人待办"
+    }
+  },
+  "metadata": {
+    "Name": "个人待办",
+    "Summary": "私聊与个人工作区作用域的待办事项收集、完成与清理。",
+    "Description": "为个人私聊和专属工作区提供轻量任务清单与关联提醒能力，并包含只读来源约束的独立管理弹窗。",
+    "Category": "自动化与效率",
+    "Author": "Bot Agent Contributors",
+    "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+    "License": "MIT",
+    "Usage": "在「插件中心」安装并启用后，可在私聊或个人工作区中通过工具及弹窗维护待办事项。",
+    "RiskNotice": "仅限个人工作区与私聊访问，不会向群聊暴露个人待办记录。",
+    "Configuration": "可在插件设置中调整单人最大待办数量上限（最高 256 项）。",
+    "Compatibility": "Plugin API v1，目标框架 net10.0，最低宿主版本 1.4.0；声明共享契约需冷启重启生效，支持从历史内置 1.0.0 平滑升级。",
+    "Changelog": "1.1.1：以 PromptVisible=true 暴露待办管理工具；在 ExecuteComplete 与 ExecuteDelete 强制校验 IsPrivateCandidate 所有者隔离；校验 priority 范围（1..3）；设置面板前端补充发送 zba.ui.ready。",
+    "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+    "PermissionNotes": "声明 tools.execute 及受限 UI 动作 todo.list/save/delete；严格限定仅在私聊及 owner 工作区生效。",
+    "Tags": [
+      "个人待办",
+      "自动化与效率",
+      "官方包"
+    ],
+    "Runtime": "dotnet",
+    "SourceKind": "official"
+  }
+}

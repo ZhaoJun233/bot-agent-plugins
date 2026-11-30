@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "preset.feature.knowledge",
+  "version": "1.1.1",
+  "sha256": "ae7664ea81d4cc0eeb9eb4009fe26b5203942e9706c0fa297855881311894017",
+  "sourceRevision": "16a32d35bcd128d860b022479bdc0cf12580fa60",
+  "reviewer": "ZhaoJun233",
+  "reviewedAt": "2026-11-29T14:06:28Z",
+  "evidence": [
+    "https://github.com/ZhaoJun233/bot-agent-plugins/commit/16a32d35bcd128d860b022479bdc0cf12580fa60",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/releases/tag/preset.feature.knowledge-1.1.1",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/actions/runs/46269787948"
+  ],
+  "notes": "维护者已核验 1.1.1 官方插件源码提交、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 SHA-256 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。"
+}
