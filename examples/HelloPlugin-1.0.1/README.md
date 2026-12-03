@@ -1,8 +1,6 @@
-# Hello 1.0.1 source candidate
+# Hello 1.0.1 source example (`net8.0` compatible)
 
-This version changes only the assembly and plugin version from 1.0.0 to 1.0.1. It remains inert: no messages, network, files, timers or service access. The separate directory preserves the original 1.0.0 sources and deterministic package.
-
-Source availability does not mean this version has been released or admitted to the catalog. Follow the source → reviewed artifact → immutable Release → independent download → catalog sequence in [the operations guide](../../docs/marketplace-operations.md).
+This version bumps the assembly and plugin version from 1.0.0 to 1.0.1 while remaining inert (no messages, network, files, timers, or service access). `community.example.hello` `1.0.1` has been published, reviewed (`reviews/community.example.hello/1.0.1.json`), and admitted to `index.json` / `repository.json`; any further version bump must follow the source → reviewed artifact → immutable Release → independent download → catalog sequence in [the operations guide](../../docs/marketplace-operations.md).
 
 Build and package with explicit paths; the packager's defaults still select 1.0.0:
 

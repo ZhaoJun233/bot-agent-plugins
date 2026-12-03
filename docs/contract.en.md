@@ -1,42 +1,43 @@
-# Catalog and manifest contract (API 1)
+# Catalog and Manifest Contract (.NET API 1 / SPI 2.0)
 
 English | [简体中文](contract.md)
 
-The canonical index is an object with exactly SchemaVersion (integer 1) and Plugins (array of complete manifests, maximum 1024). JSON keys are PascalCase. Do not add $schema, descriptive fields or a nested Compatibility object to runtime manifests; the runtime rejects unknown fields. The standalone [JSON schemas](../schemas/manifest.schema.json) identify their own dialect.
+The canonical catalog index contains `SchemaVersion` (integer `1`) and `Plugins` (up to `1024` complete manifests). All JSON keys are PascalCase and unknown fields are strictly rejected (validated by [`schemas/manifest.schema.json`](../schemas/manifest.schema.json) and [`tools/validate.py`](../tools/validate.py)). Python workers use the separate `ApiVersion: 2` schema ([Python worker guide](python-worker.md)).
 
-## Manifest fields
+## Manifest Fields
 
-| Field | Required | Meaning / validation |
-| --- | --- | --- |
-| Id | yes | 1-80 lower-case letters, digits, dots or hyphens, starts with a letter. No preset. prefix, doubled/trailing dot, or reserved device name. |
-| Version | yes | Exact SemVer major.minor.patch with optional prerelease, restricted to the API 1 host grammar; no range, latest, leading-zero numeric identifier, build metadata, consecutive hyphens or leading/trailing prerelease hyphen. |
-| EntryAssembly | yes | Safe relative DLL path, maximum 240 characters. No traversal, rooted path, backslash, reserved device name or alias. |
-| EntryType | yes | Fully qualified public concrete IBotPlugin implementation with a public parameterless constructor; maximum 512 characters. |
-| Sha256 | yes | 64 hex characters pinning the **entire ZIP bytes**, not just a DLL; non-placeholder. |
-| DownloadUrl | yes | Fixed GitHub HTTPS release asset. Tag and asset must be Id-Version and Id-Version.zip. No credentials, fragment, query string or latest redirect. |
-| ApiVersion | yes | Integer 1. |
-| TargetFramework | no | Exactly net8.0; default net8.0. |
-| MinimumHostVersion | no | Null or 2-4 numeric components, compared with the host assembly version; not a marketing/release tag. |
-| Permissions | no | Array of unique declaration strings, at most 64, pattern [a-z][a-z0-9.-]{0,79}. **Disclosure only**, not a security boundary. |
-| Dependencies | no | At most 64 objects containing exactly Id and Version. Both are fixed; IDs unique, no self reference; dependency releases must exist in this catalog and the graph must be acyclic. Runtime does not automatically download dependencies. |
-| Settings | no | At most 128 declarative setting definitions, below. No executable validators, scripts or HTML. |
+| Field | Required | Meaning / Validation |
+| :--- | :--- | :--- |
+| `Id` | yes | 1–80 lowercase letters, digits, dots, or hyphens starting with a letter. Prohibits `system.*`, non-official `preset.*` (only official marketplace plugins may use `preset.feature.*`), consecutive/trailing dots, or reserved device names. |
+| `Version` | yes | Exact SemVer `major.minor.patch` (optional prerelease), no ranges, `latest`, leading zeros, or build metadata. |
+| `EntryAssembly` | yes | Safe relative `.dll` path (`<= 240` chars, no traversal or backslashes). |
+| `EntryType` | yes | Fully qualified public concrete `IBotPlugin` type with a public parameterless constructor (`<= 512` chars). |
+| `Sha256` | yes | 64 lowercase hex characters pinning the **entire ZIP file bytes**, non-placeholder. |
+| `DownloadUrl` | yes | Pinned GitHub HTTPS release asset (`Id-Version` tag and `Id-Version.zip` asset); no credentials, queries, fragments, or `latest` redirects. |
+| `ApiVersion` | yes | Integer `1` for `.NET` plugin manifests (SPI 2.0 capabilities are expressed via `2.0.0` shared contract versions and manifest capability blocks). |
+| `TargetFramework` | no | Supports **`net8.0`** or **`net10.0`** (default `net8.0`; official SPI 2.0 plugins target `net10.0`). |
+| `MinimumHostVersion` | no | `null` or 2–4 numeric components checked against the host assembly version. |
+| `Permissions` | no | Up to 64 unique permission strings (`^[a-z][a-z0-9.-]{0,79}$`). **Disclosure only**, not a sandbox boundary. |
+| `Dependencies` | no | Up to 64 fixed `{Id, Version}` pins; acyclic catalog dependency graph, no auto-downloading. |
+| `Settings` | no | Up to 128 declarative settings definitions (supports optional `NumberConstraints`, no scripts/HTML). |
+| `ToolApiVersion` | no | `1` for managed chat tool packages (enables cold-load `IToolContribution` validation). |
+| `SharedContracts` | no | Shared business contracts referenced by the plugin (`ContractName`, `Version`, `Sha256`, `Owner`, e.g. `BotAgent.Media.Contracts`, `BotAgent.Profiles.Contracts`, `BotAgent.Quota.Contracts`). Never claim `BotAgent.Core` or `BotAgent.Plugin.Contracts`. |
+| `Data` | no | Scoped isolated package storage declaration. |
+| `Control` | no | Declarative control-plane binding (`IPluginControlModule`). |
+| `Configuration` | no | Strongly bound `IPluginConfigurationDefinition` settings schema. |
+| `Ui` | no | Sandboxed frontend static UI assets manifest (`web/` entries + SHA-256 digests, capped at `<= 4 MiB`). |
+| `Adoption` / `ExclusiveResources` | no | Host adoption generation tracking and exclusive-resource conflict markers. |
 
-Missing optional arrays mean empty. Catalog JSON uses arrays rather than null. This marketplace deliberately imposes narrower publishing rules than the runtime: only GitHub fixed-release links, strict SemVer without build metadata, unique permissions, normalized assembly paths, valid typed defaults and an acyclic catalog dependency graph. Runtime byte-size and extraction checks remain authoritative at installation. A manifest is at most 32768 serialized characters.
+Maximum serialized manifest length is `32768` characters.
 
-## Setting definitions
+## Setting Definitions
 
-Required fields: Key (letter followed by up to 79 letters, digits, underscore, dot or hyphen), Label (nonblank, at most 200 characters), Type (string, boolean, number, secret or select).
+- Required: `Key`, `Label` (`<= 200` chars), `Type` (`string`, `boolean`, `number`, `secret`, or `select`).
+- Optional: `DefaultValue` (`<= 4096` chars), `Required` (boolean), `Choices` (`<= 100` entries), `NumberConstraints` (min/max/integer hints for `number` fields). Secret defaults must be omitted or `null`; never publish real secrets.
 
-Optional fields: DefaultValue (string or null, at most 4096 characters), Required (boolean, default false), Choices (array of at most 100 unique strings, or null). Keys must be unique within a plugin. Boolean defaults are the strings true or false. Numeric defaults must be finite numbers expressed as strings. Select requires nonempty Choices and any default must be one of them. Secret defaults must be omitted or null. **Never publish real secrets or personal settings values.**
+## Archive & Lifecycle Rules
 
-These are descriptors for the host's generic settings UI. The v1 PluginContext API exposes Services and EnvironmentInfo; it does not promise that settings automatically appear in either. Integration with host settings is a host-side responsibility, not a claim that declarations enforce isolation.
+- **Archive Caps & Allowed Payloads**: Compressed `<= 32 MiB`, expanded `<= 128 MiB`, entries `<= 2048`, max file `<= 32 MiB`. Archives may contain only compiled plugin assemblies, declared `SharedContracts` DLLs, and declared `web/` static UI assets (`<= 4 MiB`). **`BotAgent.Core.dll` and `BotAgent.Plugin.Contracts.dll` are strictly forbidden** alongside native installers, symlinks, source files, or scripts.
+- **Identity & Lifecycle**: Hosts validate SHA-256 before staging immutable releases; capable hosts hot-apply enable/upgrade/rollback/uninstall, whereas compatibility hosts require restart (the operation receipt is authoritative). Community plugins must set `IsPreset = false`.
 
-## Archive and lifecycle
-
-Archives are at most 32 MiB compressed, 128 MiB expanded, 2048 entries, and 32 MiB per file. This marketplace permits **only plugin .dll files**, never BotAgent.Core.dll, native installer executables, symlinks, source files or runtime scripts. The example ZIP contains exactly one compiled DLL. The complete manifest is detached to avoid a self-referential archive hash.
-
-Host behavior: validate → download bounded ZIP → verify full SHA256 → stage an immutable version → apply according to host capability. The current host with reload hooks can hot-apply installation, upgrade, rollback and uninstall; compatibility hosts may require a restart. Operation receipts and runtime state determine applied/enabled/restart status; catalog presence does not mean loaded. Plugin code must stop cleanly on shutdown. In-process arbitrary code may access the process's data, credentials, filesystem and network regardless of Permissions. Review both code and publisher before trusting the manifest.
-
-Plugin assembly identity/metadata must agree with the manifest. Community plugins must set IsPreset=false. The SDK's compile-time BotAgent.Core reference must resolve to the real host-owned assembly at runtime.
-
-See the current real [example manifest](../plugins/community.example.hello/1.0.0/manifest.json). No fake installable sample hash is provided.
+See [`plugins/community.example.hello/1.0.1/manifest.json`](../plugins/community.example.hello/1.0.1/manifest.json) and the SPI 2.0 official plugin sources under [`plugins-src/`](../plugins-src/).
