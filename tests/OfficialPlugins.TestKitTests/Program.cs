@@ -1,3 +1,4 @@
+// Synthetic BotAgent.TestKit verification covering all 13/13 official feature plugins at 2.0.0.
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
