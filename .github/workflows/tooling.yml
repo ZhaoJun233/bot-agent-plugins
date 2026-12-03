@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: ZhaoJun233/bot-agent
-          ref: bca21537b185905324082fee74d7479eba829b80
+          ref: 495141b9cae7985fd0a8ff6e49ce561c0c8f2546
           path: candidate/artifacts/host-current
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
