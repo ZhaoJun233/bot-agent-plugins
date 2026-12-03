@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Conversations;
 
 namespace BotAgent.Packages.Vibes;
@@ -7,7 +8,7 @@ namespace BotAgent.Packages.Vibes;
 /// Tracks per-conversation atmosphere snapshots with a 45-minute sliding TTL and classifies sober moods
 /// where media/poke/voice responses should stay restrained.
 /// </summary>
-public sealed class VibesEngine : IVibesContribution
+public sealed class VibesEngine : IVibesContribution, IConversationLifecycleContribution
 {
     private const int MaxTrackedConversations = 4096;
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(45);
@@ -67,6 +68,8 @@ public sealed class VibesEngine : IVibesContribution
 
     public void ClearConversation(string sourceKey)
         => _vibes.TryRemove(sourceKey, out _);
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     private void SweepAndEvict(string incomingKey, DateTimeOffset now)
     {

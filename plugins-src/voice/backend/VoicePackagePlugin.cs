@@ -25,7 +25,9 @@ public sealed class VoicePackagePlugin : IBotPlugin, IPluginContributionSource
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IVoiceRuntimeContribution) || contract == typeof(IVoicePolicyContribution)
+        => contract == typeof(IVoiceRuntimeContribution)
+            || contract == typeof(IVoicePolicyContribution)
+            || contract == typeof(IConversationLifecycleContribution)
             ? _coordinator
             : null;
 

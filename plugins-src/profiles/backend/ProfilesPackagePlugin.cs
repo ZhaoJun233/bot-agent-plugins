@@ -25,7 +25,9 @@ public sealed class ProfilesPackagePlugin : IBotPlugin, IPluginContributionSourc
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IProfilesRuntimeContribution) || contract == typeof(IProfilesPolicyContribution)
+        => contract == typeof(IProfilesRuntimeContribution)
+            || contract == typeof(IProfilesPolicyContribution)
+            || contract == typeof(IConversationLifecycleContribution)
             ? _coordinator
             : null;
 

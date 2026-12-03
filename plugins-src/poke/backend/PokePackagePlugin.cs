@@ -25,7 +25,7 @@ public sealed class PokePackagePlugin : IBotPlugin, IPluginContributionSource
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IPokePolicy) ? _policy : null;
+        => contract == typeof(IPokePolicy) || contract == typeof(IConversationLifecycleContribution) ? _policy : null;
 
     public Task ShutdownAsync(CancellationToken ct)
     {

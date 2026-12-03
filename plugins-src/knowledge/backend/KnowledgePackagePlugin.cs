@@ -8,7 +8,8 @@ using BotAgent.Services.Tools;
 
 namespace BotAgent.Packages.Knowledge;
 
-internal sealed class KnowledgeCoordinator(IKnowledgeHostPorts? ports, Action<string> log) : IKnowledgeContribution
+internal sealed class KnowledgeCoordinator(IKnowledgeHostPorts? ports, Action<string> log)
+    : IKnowledgeContribution, IConversationLifecycleContribution
 {
     public bool IsReady => ports is not null;
 
@@ -32,6 +33,8 @@ internal sealed class KnowledgeCoordinator(IKnowledgeHostPorts? ports, Action<st
 
     public void ClearConversation(string sourceKey)
         => ports?.ClearConversation(sourceKey);
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     internal ToolOutcome ExecuteSearch(string sourceKey, string query, int topK)
     {
@@ -102,14 +105,14 @@ internal sealed class KnowledgeTools(KnowledgeCoordinator coordinator) : IToolCo
             "", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             []),
-        new(new("kb.save", ToolCategory.ConversationRead, "写入本会话知识库笔记（写操作，受记忆污点与档位限制）", false, "knowledge.actions",
+        new(new("kb.save", ToolCategory.KnowledgeWrite, "写入本会话知识库笔记（写操作，受记忆污点与档位限制）", false, "knowledge.actions",
             "title, content(<=4000)", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             [
                 new("title", Required: true, MinLength: 1, MaxLength: 80),
                 new("content", Required: true, MinLength: 1, MaxLength: 4000)
             ]),
-        new(new("kb.forget", ToolCategory.ConversationRead, "从本会话知识库删除指定 docId", false, "knowledge.actions",
+        new(new("kb.forget", ToolCategory.KnowledgeWrite, "从本会话知识库删除指定 docId", false, "knowledge.actions",
             "docId", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Knowledge, Origin: ToolOrigin.Plugin),
             [
@@ -174,6 +177,7 @@ public sealed class KnowledgePackagePlugin : IBotPlugin, IPluginContributionSour
     public object? GetContribution(Type contract)
         => contract == typeof(IKnowledgeContribution) ? _coordinator
             : contract == typeof(IToolContribution) ? _tools
+            : contract == typeof(IConversationLifecycleContribution) ? _coordinator
             : null;
 
     public Task ShutdownAsync(CancellationToken ct)

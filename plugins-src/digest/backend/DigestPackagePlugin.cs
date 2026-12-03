@@ -12,7 +12,7 @@ using BotAgent.Services.Tools;
 namespace BotAgent.Packages.Digest;
 
 internal sealed class DigestCoordinator(IDigestHostPorts? ports, Func<DateTimeOffset> utcNow, Action<string> log)
-    : IDigestContribution
+    : IDigestContribution, IConversationLifecycleContribution
 {
     private const int MaxTranscriptChars = 24000;
     private const int MaxTrackedCooldowns = 256;
@@ -80,6 +80,8 @@ internal sealed class DigestCoordinator(IDigestHostPorts? ports, Func<DateTimeOf
         if (!string.IsNullOrWhiteSpace(sourceKey))
             _cooldownUntil.TryRemove(sourceKey, out _);
     }
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     private void PruneCooldowns(DateTimeOffset now)
     {
@@ -203,6 +205,7 @@ public sealed class DigestPackagePlugin : IBotPlugin, IPluginContributionSource
     public object? GetContribution(Type contract)
         => contract == typeof(IDigestContribution) ? _coordinator
             : contract == typeof(IToolContribution) ? _tools
+            : contract == typeof(IConversationLifecycleContribution) ? _coordinator
             : null;
 
     public Task ShutdownAsync(CancellationToken ct)

@@ -21,6 +21,7 @@ using BotAgent.Services.Tools;
 [assembly: TypeForwardedTo(typeof(AuditEvent))]
 [assembly: TypeForwardedTo(typeof(AuditVerification))]
 [assembly: TypeForwardedTo(typeof(IAuditChain))]
+[assembly: TypeForwardedTo(typeof(ToolCategory))]
 
 namespace BotAgent.Domain.Plugins
 {
@@ -63,17 +64,6 @@ namespace BotAgent.Domain.Plugins
 
 namespace BotAgent.Domain.Permissions
 {
-    public enum ToolCategory
-    {
-        ConversationRead = 0,
-        WebRead = 1,
-        OtherConversationRead = 2,
-        SendMessage = 3,
-        SettingsWrite = 4,
-        FileOrShell = 5,
-        RemoteAgent = 6,
-    }
-
     public record ToolDescriptor(string Id, ToolCategory Category, string Summary, bool ReadOnly = true)
     {
         public static bool AlwaysDenied(ToolCategory category) => category is

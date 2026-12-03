@@ -25,7 +25,9 @@ public sealed class MusicPackagePlugin : IBotPlugin, IPluginContributionSource
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IMusicRuntimeContribution) || contract == typeof(IMusicPolicyContribution)
+        => contract == typeof(IMusicRuntimeContribution)
+            || contract == typeof(IMusicPolicyContribution)
+            || contract == typeof(IConversationLifecycleContribution)
             ? _coordinator
             : null;
 

@@ -29,7 +29,7 @@ public sealed class StickersPackagePlugin : IBotPlugin, IPluginContributionSourc
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IStickerPolicyContribution) ? _policy
+        => contract == typeof(IStickerPolicyContribution) || contract == typeof(IConversationLifecycleContribution) ? _policy
             : contract == typeof(IStickerRuntimeContribution) ? _coordinator
             : null;
 

@@ -88,7 +88,7 @@ internal sealed class SchedulerTools(SchedulerCoordinator coordinator) : IToolCo
             "", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Scheduler, Origin: ToolOrigin.Plugin),
             []),
-        new(new("reminder.create", ToolCategory.ConversationRead, "在当前会话创建定时提醒（需明确绝对时间与时区）", false, "scheduler.actions",
+        new(new("reminder.create", ToolCategory.SchedulerWrite, "在当前会话创建定时提醒（需明确绝对时间与时区）", false, "scheduler.actions",
             "when, text, timezone?", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Scheduler, Origin: ToolOrigin.Plugin),
             [
@@ -96,11 +96,11 @@ internal sealed class SchedulerTools(SchedulerCoordinator coordinator) : IToolCo
                 new("text", Required: true, MinLength: 1, MaxLength: 500),
                 new("timezone", Required: false, MinLength: 1, MaxLength: 64)
             ]),
-        new(new("reminder.pause", ToolCategory.ConversationRead, "暂停当前会话的指定提醒任务", false, "scheduler.actions",
+        new(new("reminder.pause", ToolCategory.SchedulerWrite, "暂停当前会话的指定提醒任务", false, "scheduler.actions",
             "jobId", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Scheduler, Origin: ToolOrigin.Plugin),
             [new("jobId", Required: true, MinLength: 3, MaxLength: 64)]),
-        new(new("reminder.delete", ToolCategory.ConversationRead, "删除当前会话的指定提醒任务", false, "scheduler.actions",
+        new(new("reminder.delete", ToolCategory.SchedulerWrite, "删除当前会话的指定提醒任务", false, "scheduler.actions",
             "jobId", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.Scheduler, Origin: ToolOrigin.Plugin),
             [new("jobId", Required: true, MinLength: 3, MaxLength: 64)])

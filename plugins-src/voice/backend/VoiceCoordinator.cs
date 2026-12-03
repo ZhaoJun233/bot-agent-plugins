@@ -1,3 +1,4 @@
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Voice;
 
 namespace BotAgent.Packages.Voice;
@@ -6,7 +7,7 @@ namespace BotAgent.Packages.Voice;
 /// Package-owned voice runtime coordinator: owns multi-part speak URL orchestration,
 /// panel synthesis self-test, clone sample concatenation, burst breaker, and cadence policy.
 /// </summary>
-public sealed class VoiceCoordinator : IVoiceRuntimeContribution
+public sealed class VoiceCoordinator : IVoiceRuntimeContribution, IConversationLifecycleContribution
 {
     private readonly VoicePolicyEngine _policy;
     private readonly IVoiceHostPorts? _ports;
@@ -28,6 +29,8 @@ public sealed class VoiceCoordinator : IVoiceRuntimeContribution
 
     public void ClearConversation(string sourceKey)
         => _policy.ClearConversation(sourceKey);
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     public string[] BuildSpeakUrls(string[] parts, string? emotion, double? speed, int? pitch)
     {

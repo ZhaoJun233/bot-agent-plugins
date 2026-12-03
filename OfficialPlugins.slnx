@@ -1,20 +1,10 @@
 <Solution>
   <Folder Name="/sdk/">
     <Project Path="sdk/BotAgent.PluginApi/BotAgent.PluginApi.csproj" />
-    <Project Path="sdk/contracts/digest/BotAgent.Digest.Contracts.csproj" />
-    <Project Path="sdk/contracts/documents/BotAgent.Documents.Contracts.csproj" />
-    <Project Path="sdk/contracts/knowledge/BotAgent.Knowledge.Contracts.csproj" />
-    <Project Path="sdk/contracts/music/BotAgent.Music.Contracts.csproj" />
-    <Project Path="sdk/contracts/personaltodo/BotAgent.PersonalTodo.Contracts.csproj" />
+    <Project Path="sdk/contracts/media/BotAgent.Media.Contracts.csproj" />
     <Project Path="sdk/contracts/plugin/BotAgent.Plugin.Contracts.csproj" />
-    <Project Path="sdk/contracts/poke/BotAgent.Poke.Contracts.csproj" />
     <Project Path="sdk/contracts/profiles/BotAgent.Profiles.Contracts.csproj" />
     <Project Path="sdk/contracts/quota/BotAgent.Quota.Contracts.csproj" />
-    <Project Path="sdk/contracts/research/BotAgent.Research.Contracts.csproj" />
-    <Project Path="sdk/contracts/scheduler/BotAgent.Scheduler.Contracts.csproj" />
-    <Project Path="sdk/contracts/stickers/BotAgent.Stickers.Contracts.csproj" />
-    <Project Path="sdk/contracts/vibes/BotAgent.Vibes.Contracts.csproj" />
-    <Project Path="sdk/contracts/voice/BotAgent.Voice.Contracts.csproj" />
   </Folder>
   <Folder Name="/plugins-src/">
     <Project Path="plugins-src/digest/backend/BotAgent.Package.Digest.csproj" />

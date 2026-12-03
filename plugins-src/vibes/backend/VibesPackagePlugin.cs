@@ -24,7 +24,7 @@ public sealed class VibesPackagePlugin : IBotPlugin, IPluginContributionSource
     }
 
     public object? GetContribution(Type contract)
-        => contract == typeof(IVibesContribution) ? _engine : null;
+        => contract == typeof(IVibesContribution) || contract == typeof(IConversationLifecycleContribution) ? _engine : null;
 
     public Task ShutdownAsync(CancellationToken ct)
     {
