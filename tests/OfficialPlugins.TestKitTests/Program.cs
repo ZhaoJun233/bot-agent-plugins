@@ -1,10 +1,15 @@
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Text.Json;
 using BotAgent.Domain.Messaging;
+using BotAgent.Domain.Ops;
 using BotAgent.Domain.Permissions;
 using BotAgent.Domain.Platforms;
 using BotAgent.Domain.Plugins;
 using BotAgent.Domain.Ports;
+using BotAgent.Plugins.Execution;
+using BotAgent.Plugins.Net;
+using BotAgent.Services.Net;
 using BotAgent.Services.Poke;
 using BotAgent.Services.Stickers;
 using BotAgent.Services.Tools;
@@ -74,7 +79,7 @@ foreach (var (folder, asm, type, expectedTools) in writeChecks)
     }
 }
 
-// 2. IConversationLifecycleContribution across all 8 lifecycle plugins
+// 2. IConversationLifecycleContribution across all 9 lifecycle plugins
 var lifecyclePlugins = new (string Folder, string Asm, string Type)[]
 {
     ("digest", "BotAgent.Package.Digest", "BotAgent.Packages.Digest.DigestPackagePlugin"),
@@ -85,6 +90,7 @@ var lifecyclePlugins = new (string Folder, string Asm, string Type)[]
     ("stickers", "BotAgent.Package.Stickers", "BotAgent.Packages.Stickers.StickersPackagePlugin"),
     ("vibes", "BotAgent.Package.Vibes", "BotAgent.Packages.Vibes.VibesPackagePlugin"),
     ("voice", "BotAgent.Package.Voice", "BotAgent.Packages.Voice.VoicePackagePlugin"),
+    ("websearch", "BotAgent.Package.WebSearch", "BotAgent.Packages.WebSearch.ResearchControlPlugin"),
 };
 
 foreach (var (folder, asm, type) in lifecyclePlugins)
@@ -141,7 +147,52 @@ foreach (var (folder, asm, type) in lifecyclePlugins)
     finally { ctx.Unload(); }
 }
 
-// 4. Outbound assertion DSL sanity with TestKit FakePlatformAdapter
+// 4. Complete 13/13 coverage: websearch lifecycle cooldown + documents tool + token-quota control/ABI
+{
+    var (ctx, plugin, source) = await LoadAsync("websearch", "BotAgent.Package.WebSearch", "BotAgent.Packages.WebSearch.ResearchControlPlugin");
+    try
+    {
+        var research = (IResearchUseCase)source.GetContribution(typeof(IResearchUseCase))!;
+        var lifecycle = (IConversationLifecycleContribution)source.GetContribution(typeof(IConversationLifecycleContribution))!;
+        Check(research.TryBeginSearch("group:10001", 60, out _), "websearch initial search allowed");
+        clock.Advance(TimeSpan.FromSeconds(10));
+        Check(!research.TryBeginSearch("group:10001", 60, out _), "websearch cooldown enforced under FakeClock");
+        TestKitHarness.NotifyConversationDeleted(lifecycle, "group:10001");
+        Check(research.TryBeginSearch("group:10001", 60, out _), "websearch cooldown cleared via IConversationLifecycleContribution");
+        await plugin.ShutdownAsync(CancellationToken.None);
+    }
+    finally { ctx.Unload(); }
+}
+
+{
+    var (ctx, plugin, source) = await LoadAsync("documents", "BotAgent.Package.Documents", "BotAgent.Packages.Documents.DocumentsPackagePlugin");
+    try
+    {
+        var toolContrib = source.GetContribution(typeof(IToolContribution)) as IToolContribution;
+        Check(toolContrib is not null && toolContrib.DescribeTools().Any(t => t.Spec.Id == "doc.read"),
+            "documents v2 exposes doc.read tool");
+        await plugin.ShutdownAsync(CancellationToken.None);
+    }
+    finally { ctx.Unload(); }
+}
+
+{
+    var (ctx, plugin, source) = await LoadAsync("token-quota", "BotAgent.Package.TokenQuota", "BotAgent.Packages.TokenQuota.QuotaPlugin");
+    try
+    {
+        var control = plugin as IPluginControlModule;
+        Check(control is not null, "token-quota implements IPluginControlModule");
+        await control!.PrepareControlAsync(new PluginContext(new TestServices(clock), null), CancellationToken.None);
+        var quotaMgmt = control.GetControlContribution(typeof(ITenantQuotaManagement)) as ITenantQuotaManagement;
+        Check(quotaMgmt is not null && typeof(ITenantQuotaManagement).Assembly.GetName().Version == new Version(2, 0, 0, 0),
+            "token-quota v2 binds BotAgent.Quota.Contracts v2 control contribution");
+        await control.ShutdownControlAsync(CancellationToken.None);
+        await plugin.ShutdownAsync(CancellationToken.None);
+    }
+    finally { ctx.Unload(); }
+}
+
+// 5. Outbound assertion DSL sanity with TestKit FakePlatformAdapter
 {
     var group = TestKitHarness.SyntheticGroup();
     await adapter.SendAsync(adapter.Context, new OutboundMessage(group, "hello official 2.0.0", ReplyToMessageId: "m-1")
@@ -173,7 +224,34 @@ sealed class TestServices(IClock clock) : IServiceProvider
     public object? GetService(Type serviceType)
         => serviceType == typeof(IClock) ? clock
             : serviceType == typeof(Action<string>) ? (Action<string>)(_ => { })
+            : serviceType == typeof(IGroundedTextModel) ? TestNoopProxy.Create<IGroundedTextModel>()
+            : serviceType == typeof(IWebPageTransport) ? TestNoopProxy.Create<IWebPageTransport>()
+            : serviceType == typeof(IToolExecution) ? TestNoopProxy.Create<IToolExecution>()
+            : serviceType == typeof(IPackageDataStore) ? TestNoopProxy.Create<IPackageDataStore>()
+            : serviceType == typeof(IPluginConfiguration) ? new EmptyPluginConfig()
             : null;
+}
+
+sealed class EmptyPluginConfig : IPluginConfiguration
+{
+    public PluginConfigurationSnapshot Read() => new(1, new Dictionary<string, JsonElement>());
+}
+
+class TestNoopProxy : DispatchProxy
+{
+    public static T Create<T>() where T : class => Create<T, TestNoopProxy>();
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+    {
+        if (targetMethod?.ReturnType is not { } rt || rt == typeof(void)) return null;
+        if (rt == typeof(Task)) return Task.CompletedTask;
+        if (rt.IsGenericType && rt.GetGenericTypeDefinition() == typeof(Task<>))
+        {
+            var inner = rt.GetGenericArguments()[0];
+            var val = inner.IsValueType ? Activator.CreateInstance(inner) : null;
+            return typeof(Task).GetMethod(nameof(Task.FromResult))!.MakeGenericMethod(inner).Invoke(null, [val]);
+        }
+        return rt.IsValueType ? Activator.CreateInstance(rt) : null;
+    }
 }
 
 sealed class PluginLoadContext(string pluginDir) : AssemblyLoadContext(isCollectible: true)

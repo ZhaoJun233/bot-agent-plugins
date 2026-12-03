@@ -10,7 +10,7 @@ using BotAgent.Services.Net;
 
 namespace BotAgent.Packages.WebSearch;
 
-public class ResearchPlugin : IBotPlugin, IPluginContributionSource
+public class ResearchPlugin : IBotPlugin, IPluginContributionSource, IConversationLifecycleContribution
 {
     private ResearchCoordinator? _research;
     private ResearchTools? _tools;
@@ -55,7 +55,9 @@ public class ResearchPlugin : IBotPlugin, IPluginContributionSource
     }
     public object? GetContribution(Type contract) => contract == typeof(IResearchUseCase) || contract == typeof(IResearchDiagnostics)
         ? _research : contract == typeof(ILinkPreviewer) ? _links
-            : contract == typeof(BotAgent.Services.Tools.IToolContribution) ? _tools : null;
+            : contract == typeof(BotAgent.Services.Tools.IToolContribution) ? _tools
+            : contract == typeof(IConversationLifecycleContribution) ? this : null;
+    public void OnConversationDeleted(string sourceKey) => _research?.ClearConversation(sourceKey);
     public Task ShutdownAsync(CancellationToken ct) { _research = null; _links = null; _tools = null; return Task.CompletedTask; }
 
     private static T Required<T>(PluginContext context, string code) where T : class

@@ -141,6 +141,16 @@ internal sealed class ResearchCoordinator : IResearchUseCase, IResearchDiagnosti
         }
     }
 
+    public void ClearConversation(string sourceKey)
+    {
+        if (string.IsNullOrWhiteSpace(sourceKey)) return;
+        lock (_gate)
+        {
+            _lastSearch.TryRemove(sourceKey, out _);
+            _notes.TryRemove(sourceKey, out _);
+        }
+    }
+
     /// <summary>面板自测：真跑一次搜索，把结果（或失败原因）原样给面板看。</summary>
     public async Task<WebSearchResult> TestSearchAsync(string query, CancellationToken ct)
     {
