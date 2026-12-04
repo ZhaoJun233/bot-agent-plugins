@@ -1,0 +1,79 @@
+{
+  "Id": "preset.feature.scheduler",
+  "Version": "2.0.0",
+  "EntryAssembly": "BotAgent.Package.Scheduler.dll",
+  "EntryType": "BotAgent.Packages.Scheduler.SchedulerPackagePlugin",
+  "Sha256": "6549abd247ebcc8feccede78019c519ef985b63c6e031ebc703827f787520f96",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.scheduler-2.0.0/preset.feature.scheduler-2.0.0.zip",
+  "ApiVersion": 1,
+  "TargetFramework": "net10.0",
+  "MinimumHostVersion": "2.0.0",
+  "Permissions": [
+    "tools.execute"
+  ],
+  "Dependencies": [],
+  "Settings": [
+    {
+      "Key": "maxJobsPerScope",
+      "Label": "单会话最大定时任务数（上限 32）",
+      "Type": "number",
+      "DefaultValue": "32",
+      "Required": false,
+      "NumberConstraints": {
+        "Minimum": 1,
+        "Maximum": 32,
+        "Integer": true
+      }
+    },
+    {
+      "Key": "maxGlobalJobs",
+      "Label": "全局最大活跃定时任务数（上限 256）",
+      "Type": "number",
+      "DefaultValue": "256",
+      "Required": false,
+      "NumberConstraints": {
+        "Minimum": 8,
+        "Maximum": 256,
+        "Integer": true
+      }
+    },
+    {
+      "Key": "minCronIntervalMinutes",
+      "Label": "周期任务最小间隔（分钟，至少 5）",
+      "Type": "number",
+      "DefaultValue": "5",
+      "Required": false,
+      "NumberConstraints": {
+        "Minimum": 5,
+        "Maximum": 1440,
+        "Integer": true
+      }
+    }
+  ],
+  "ToolApiVersion": 1,
+  "Ui": {
+    "ContractVersion": 1,
+    "Entry": "web/index.html",
+    "Assets": [
+      {
+        "Path": "web/index.html",
+        "Sha256": "1b4ed6ebdc027e3ae6c24289d9fb318a4334ef9c9dd97c92ccfb6c6b367bd76d",
+        "ContentType": "text/html; charset=utf-8"
+      },
+      {
+        "Path": "web/scheduler-runtime.js",
+        "Sha256": "fca754889823066de315abb0707331fbb45757d6e2e52853e72465db0010cc63",
+        "ContentType": "text/javascript; charset=utf-8"
+      }
+    ],
+    "AllowedActions": [
+      "scheduler.list",
+      "scheduler.save",
+      "scheduler.delete",
+      "scheduler.runs",
+      "dialog.close"
+    ],
+    "Kind": "dialog",
+    "Title": "定时与提醒"
+  }
+}

@@ -17,14 +17,14 @@
     },
     {
       "Id": "preset.feature.digest",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Digest.dll",
       "EntryType": "BotAgent.Packages.Digest.DigestPackagePlugin",
-      "Sha256": "3da457bd58a45f19e7afdfefa6241e36a6b3976581ce6d68f41d40fa57c1bd07",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.digest-1.1.1/preset.feature.digest-1.1.1.zip",
+      "Sha256": "1dc9902ce3f14e9e4b9666d655a83fa87b29a9eea760e17a960646dd096ed309",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.digest-2.0.0/preset.feature.digest-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "tools.execute"
       ],
@@ -67,26 +67,18 @@
           }
         }
       ],
-      "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Digest.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "1d8c1781ea82b42bbf428411f3a5b04c03ecdb8e0ef591c3a10b7d085e5bbcae",
-          "Owner": "preset.feature.digest"
-        }
-      ]
+      "ToolApiVersion": 1
     },
     {
       "Id": "preset.feature.documents",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Documents.dll",
       "EntryType": "BotAgent.Packages.Documents.DocumentsPackagePlugin",
-      "Sha256": "6712f9062c6dadbc8457f625133d96922eb3cba09987c44cd938f6ae85a8fc31",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.documents-1.1.1/preset.feature.documents-1.1.1.zip",
+      "Sha256": "4681f0bcf31b4618a684a4da1ba9366d5b2d46528660da340d4a6cb92e26a292",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.documents-2.0.0/preset.feature.documents-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "network.public-read",
         "tools.execute"
@@ -125,26 +117,18 @@
           }
         }
       ],
-      "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Documents.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "dee590eef9dca53f3c0b90f0956a9eeef7ab889b99646804d73b58112a7455ba",
-          "Owner": "preset.feature.documents"
-        }
-      ]
+      "ToolApiVersion": 1
     },
     {
       "Id": "preset.feature.knowledge",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Knowledge.dll",
       "EntryType": "BotAgent.Packages.Knowledge.KnowledgePackagePlugin",
-      "Sha256": "ae7664ea81d4cc0eeb9eb4009fe26b5203942e9706c0fa297855881311894017",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.knowledge-1.1.1/preset.feature.knowledge-1.1.1.zip",
+      "Sha256": "710b8a8c9daa0a6eee1d9e1982ec91cf7d862177e021d767e7ff5aa2cae1681d",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.knowledge-2.0.0/preset.feature.knowledge-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "tools.execute"
       ],
@@ -187,48 +171,32 @@
           }
         }
       ],
-      "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Knowledge.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "8c2747ef78a2b5fcf8bfe31b58bf4364935cef7a9aa2ff08dfffbafee0a425c9",
-          "Owner": "preset.feature.knowledge"
-        }
-      ]
+      "ToolApiVersion": 1
     },
     {
       "Id": "preset.feature.music",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Music.dll",
       "EntryType": "BotAgent.Packages.Music.MusicPackagePlugin",
-      "Sha256": "bc684dc0f500e87c3a619f9dc74871d18e620e2cf9081be9c783d86b84d25a17",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.music-1.1.1/preset.feature.music-1.1.1.zip",
+      "Sha256": "317e59339e5e392b08257db1f9447dd4655447e12b3331a97d63d4212d89683a",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.music-2.0.0/preset.feature.music-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
-      "Settings": [],
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Music.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "2015a982a2d71ddebb72925cc223eb13da59d4eda02f4828d8bd32d77abd0ac7",
-          "Owner": "preset.feature.music"
-        }
-      ]
+      "Settings": []
     },
     {
       "Id": "preset.feature.personal-todo",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.PersonalTodo.dll",
       "EntryType": "BotAgent.Packages.Todo.PersonalTodoPackagePlugin",
-      "Sha256": "00c7cf15209ff07800e14e0d018652f172eddc856bfd5558c9441157672573d3",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.personal-todo-1.1.1/preset.feature.personal-todo-1.1.1.zip",
+      "Sha256": "7d4c527624b5781de57f607223acbeb3e760b8d1d0b8365cf8cbfe83dae99cd7",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.personal-todo-2.0.0/preset.feature.personal-todo-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "tools.execute"
       ],
@@ -248,14 +216,6 @@
         }
       ],
       "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.PersonalTodo.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "0fb742502c0ebbdcaad8b19a26562bf8ad7ccd0810e23b2bb43fec1304c396ce",
-          "Owner": "preset.feature.personal-todo"
-        }
-      ],
       "Ui": {
         "ContractVersion": 1,
         "Entry": "web/index.html",
@@ -283,36 +243,28 @@
     },
     {
       "Id": "preset.feature.poke",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Poke.dll",
       "EntryType": "BotAgent.Packages.Poke.PokePackagePlugin",
-      "Sha256": "10e474814cdd83d0335587f36b617db1442b8d844042a1df64f10eb1eea467cd",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.poke-1.1.1/preset.feature.poke-1.1.1.zip",
+      "Sha256": "f6e3cff5eb47d2ef93990eca96e58e3c43f292b906b76b62faf4cbbac074aea4",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.poke-2.0.0/preset.feature.poke-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
-      "Settings": [],
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Poke.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "eb0dc896ec5d6c33992a752115ad3db3511642e7f6f7becea3944d7fb3152898",
-          "Owner": "preset.feature.poke"
-        }
-      ]
+      "Settings": []
     },
     {
       "Id": "preset.feature.profiles",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Profiles.dll",
       "EntryType": "BotAgent.Packages.Profiles.ProfilesPackagePlugin",
-      "Sha256": "a03595e76e8f30cd712376a5b0bfd76eb069af63266777be70c01766b93d2284",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.profiles-1.1.1/preset.feature.profiles-1.1.1.zip",
+      "Sha256": "a0a183d060821f95370da02bb5b098c670c2a0adbcd540932c24726bb678e9f9",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.profiles-2.0.0/preset.feature.profiles-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
       "Settings": [
@@ -327,22 +279,22 @@
       "SharedContracts": [
         {
           "Name": "BotAgent.Profiles.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "0046f4e52c183f873772bfef4eaa7aecc0297353263f96a4ae79527230a74ecb",
+          "Version": "2.0.0.0",
+          "Sha256": "90f0afd030e6341d15287af9dbe03419c04646ef7cb6e1e06a9546327866384f",
           "Owner": "preset.feature.profiles"
         }
       ]
     },
     {
       "Id": "preset.feature.scheduler",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Scheduler.dll",
       "EntryType": "BotAgent.Packages.Scheduler.SchedulerPackagePlugin",
-      "Sha256": "e1d78980f2b7aa4d57e0300ef6ccdc983f79a7d1598ca05a17c9f9a907301444",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.scheduler-1.1.1/preset.feature.scheduler-1.1.1.zip",
+      "Sha256": "6549abd247ebcc8feccede78019c519ef985b63c6e031ebc703827f787520f96",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.scheduler-2.0.0/preset.feature.scheduler-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "tools.execute"
       ],
@@ -386,14 +338,6 @@
         }
       ],
       "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Scheduler.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "fab7eb8c5e11a7c8024259cd038130d322168a11a0d38b528a1fea8931c2c445",
-          "Owner": "preset.feature.scheduler"
-        }
-      ],
       "Ui": {
         "ContractVersion": 1,
         "Entry": "web/index.html",
@@ -422,22 +366,22 @@
     },
     {
       "Id": "preset.feature.stickers",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Stickers.dll",
       "EntryType": "BotAgent.Packages.Stickers.StickersPackagePlugin",
-      "Sha256": "a245a8bdf38af915ba072c286db3d482b534d22635d787f2afe92fb60afc44b1",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.stickers-1.1.1/preset.feature.stickers-1.1.1.zip",
+      "Sha256": "df2ff2bb5c972639f56d2d41f2799b779e702444c568742c1aebc6d4dd59f010",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.stickers-2.0.0/preset.feature.stickers-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
       "Settings": [],
       "SharedContracts": [
         {
-          "Name": "BotAgent.Stickers.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "78fa92b5fb6e4a9434d6b965a89f9f14c5c95b61ce7347aa07e652ec1e830412",
+          "Name": "BotAgent.Media.Contracts",
+          "Version": "2.0.0.0",
+          "Sha256": "94e883a4bd405d7e00b5c01350bf542c761ca7f6bf42d86801643f4103b2806f",
           "Owner": "preset.feature.stickers"
         }
       ],
@@ -470,22 +414,22 @@
     },
     {
       "Id": "preset.feature.token-quota",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.TokenQuota.dll",
       "EntryType": "BotAgent.Packages.TokenQuota.QuotaPlugin",
-      "Sha256": "fec73ecacf71fb25e525393b1aa5fea5c2e451a219bc499e6e00c9dccf8477e1",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.token-quota-1.1.1/preset.feature.token-quota-1.1.1.zip",
+      "Sha256": "37bf036aedaf6224fba0862b5f5a6f7ea13148c369209ee662e89df5a58b058c",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.token-quota-2.0.0/preset.feature.token-quota-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
       "Settings": [],
       "SharedContracts": [
         {
           "Name": "BotAgent.Quota.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "94ccee1fe99e34d547b5fec4a3be348fded61c031e842fa0e054d3e448c95711",
+          "Version": "2.0.0.0",
+          "Sha256": "dac85c93ac5073a096095c4039b2840082783a026199f5d1629cff22b9bd0426",
           "Owner": "preset.feature.token-quota"
         }
       ],
@@ -538,36 +482,28 @@
     },
     {
       "Id": "preset.feature.vibes",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Vibes.dll",
       "EntryType": "BotAgent.Packages.Vibes.VibesPackagePlugin",
-      "Sha256": "5c9495097b86ed6ff67a24232b4aaa1a71977ccf5eb9d0d52035da04562db07d",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.vibes-1.1.1/preset.feature.vibes-1.1.1.zip",
+      "Sha256": "268303eae8a743554944a379aa8b489606dfb4f7efdc73da83dad5549d1ec2cf",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.vibes-2.0.0/preset.feature.vibes-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
-      "Settings": [],
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Vibes.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "7252d4767737e101aff94c37824a69e1949580f14a1c4ccc38b1f03273a62a9b",
-          "Owner": "preset.feature.vibes"
-        }
-      ]
+      "Settings": []
     },
     {
       "Id": "preset.feature.voice",
-      "Version": "1.1.1",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.Voice.dll",
       "EntryType": "BotAgent.Packages.Voice.VoicePackagePlugin",
-      "Sha256": "fb1562fe90b829faac819857e9613f9acbf75464a54d094dfd40e631208847f1",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.voice-1.1.1/preset.feature.voice-1.1.1.zip",
+      "Sha256": "f7a5538509b764f5cc7718760ce065b99d5fa14beac571f703eeed7e3a3ff201",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.voice-2.0.0/preset.feature.voice-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [],
       "Dependencies": [],
       "Settings": [
@@ -613,23 +549,23 @@
       ],
       "SharedContracts": [
         {
-          "Name": "BotAgent.Voice.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "6dde60f38756a5ac374297f16acb72a492686a29b322213b7b7e34776085f904",
-          "Owner": "preset.feature.voice"
+          "Name": "BotAgent.Media.Contracts",
+          "Version": "2.0.0.0",
+          "Sha256": "94e883a4bd405d7e00b5c01350bf542c761ca7f6bf42d86801643f4103b2806f",
+          "Owner": "preset.feature.stickers"
         }
       ]
     },
     {
       "Id": "preset.feature.websearch",
-      "Version": "1.1.2",
+      "Version": "2.0.0",
       "EntryAssembly": "BotAgent.Package.WebSearch.dll",
       "EntryType": "BotAgent.Packages.WebSearch.ResearchControlPlugin",
-      "Sha256": "330e3bd7600a8140bfa271ad7f307d153730f786fe10907486e14457282cad73",
-      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.websearch-1.1.2/preset.feature.websearch-1.1.2.zip",
+      "Sha256": "55fb05704360b2dcefc7b7c2fd213f20fbfb3d713bcc3ea363844903df9b7e70",
+      "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.websearch-2.0.0/preset.feature.websearch-2.0.0.zip",
       "ApiVersion": 1,
       "TargetFramework": "net10.0",
-      "MinimumHostVersion": "1.4.0",
+      "MinimumHostVersion": "2.0.0",
       "Permissions": [
         "network.public-read",
         "model.grounded-text",
@@ -727,14 +663,6 @@
         }
       ],
       "ToolApiVersion": 1,
-      "SharedContracts": [
-        {
-          "Name": "BotAgent.Research.Contracts",
-          "Version": "1.0.0.0",
-          "Sha256": "76728f5d4034aacbb2094b7a12a27cf9982fd0c7fc23f4444033626c06bbc82b",
-          "Owner": "preset.feature.websearch"
-        }
-      ],
       "Control": true,
       "Configuration": {
         "ApiVersion": 1,

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "preset.feature.websearch",
+  "version": "2.0.0",
+  "sha256": "55fb05704360b2dcefc7b7c2fd213f20fbfb3d713bcc3ea363844903df9b7e70",
+  "sourceRevision": "c613a93eba116e200159b699404a4a8335e25939",
+  "reviewer": "ZhaoJun233",
+  "reviewedAt": "2026-12-04T07:26:54Z",
+  "evidence": [
+    "https://github.com/ZhaoJun233/bot-agent-plugins/commit/c613a93eba116e200159b699404a4a8335e25939",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/releases/tag/preset.feature.websearch-2.0.0",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/actions/runs/47286836424"
+  ],
+  "notes": "维护者已核验 2.0.0 官方插件源码提交（c613a93eba11）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。"
+}

@@ -1,0 +1,54 @@
+{
+  "Id": "preset.feature.personal-todo",
+  "Version": "2.0.0",
+  "EntryAssembly": "BotAgent.Package.PersonalTodo.dll",
+  "EntryType": "BotAgent.Packages.Todo.PersonalTodoPackagePlugin",
+  "Sha256": "7d4c527624b5781de57f607223acbeb3e760b8d1d0b8365cf8cbfe83dae99cd7",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.personal-todo-2.0.0/preset.feature.personal-todo-2.0.0.zip",
+  "ApiVersion": 1,
+  "TargetFramework": "net10.0",
+  "MinimumHostVersion": "2.0.0",
+  "Permissions": [
+    "tools.execute"
+  ],
+  "Dependencies": [],
+  "Settings": [
+    {
+      "Key": "maxTodosPerOwner",
+      "Label": "单人最大待办数量（上限 256）",
+      "Type": "number",
+      "DefaultValue": "256",
+      "Required": false,
+      "NumberConstraints": {
+        "Minimum": 16,
+        "Maximum": 256,
+        "Integer": true
+      }
+    }
+  ],
+  "ToolApiVersion": 1,
+  "Ui": {
+    "ContractVersion": 1,
+    "Entry": "web/index.html",
+    "Assets": [
+      {
+        "Path": "web/index.html",
+        "Sha256": "f71e24577894c82cbaa05b4e1b60fabc0d68ca65a96c4cb8ea0a1460a22bdce5",
+        "ContentType": "text/html; charset=utf-8"
+      },
+      {
+        "Path": "web/todo-runtime.js",
+        "Sha256": "06587132864aa2f2c48ba95adb12be5dc56c688129d284f65d809f53e6936d30",
+        "ContentType": "text/javascript; charset=utf-8"
+      }
+    ],
+    "AllowedActions": [
+      "todo.list",
+      "todo.save",
+      "todo.delete",
+      "dialog.close"
+    ],
+    "Kind": "dialog",
+    "Title": "个人待办"
+  }
+}

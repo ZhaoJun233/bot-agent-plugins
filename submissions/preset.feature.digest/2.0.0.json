@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "Id": "preset.feature.digest",
+    "Version": "2.0.0",
+    "EntryAssembly": "BotAgent.Package.Digest.dll",
+    "EntryType": "BotAgent.Packages.Digest.DigestPackagePlugin",
+    "Sha256": "1dc9902ce3f14e9e4b9666d655a83fa87b29a9eea760e17a960646dd096ed309",
+    "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.digest-2.0.0/preset.feature.digest-2.0.0.zip",
+    "ApiVersion": 1,
+    "TargetFramework": "net10.0",
+    "MinimumHostVersion": "2.0.0",
+    "Permissions": [
+      "tools.execute"
+    ],
+    "Dependencies": [],
+    "Settings": [
+      {
+        "Key": "defaultMessageCount",
+        "Label": "默认汇总消息条数",
+        "Type": "number",
+        "DefaultValue": "80",
+        "Required": false,
+        "NumberConstraints": {
+          "Minimum": 10,
+          "Maximum": 200,
+          "Integer": true
+        }
+      },
+      {
+        "Key": "maxLookbackHours",
+        "Label": "最大回溯小时数",
+        "Type": "number",
+        "DefaultValue": "24",
+        "Required": false,
+        "NumberConstraints": {
+          "Minimum": 1,
+          "Maximum": 168,
+          "Integer": true
+        }
+      },
+      {
+        "Key": "cooldownSeconds",
+        "Label": "同会话纪要冷却秒数",
+        "Type": "number",
+        "DefaultValue": "20",
+        "Required": false,
+        "NumberConstraints": {
+          "Minimum": 5,
+          "Maximum": 300,
+          "Integer": true
+        }
+      }
+    ],
+    "ToolApiVersion": 1
+  },
+  "metadata": {
+    "Name": "会话纪要",
+    "Summary": "按条数或时间窗口生成群聊与会话内容汇总纪要。",
+    "Description": "面向活跃会话提供可控冷却时间的聊天记录回顾与要点归纳工具，帮助成员快速把握历史讨论脉络。",
+    "Category": "会话策略",
+    "Author": "Bot Agent Contributors",
+    "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+    "License": "MIT",
+    "Usage": "在「插件中心」安装并启用后，可在工具调用或聊天场景中触发会话纪要生成。",
+    "RiskNotice": "生成纪要会消耗主模型或接地模型额度，请结合同会话冷却与最大回溯窗口控制频次。",
+    "Configuration": "可在插件设置中调整默认汇总消息条数、最大回溯小时数以及同会话冷却秒数。",
+    "Compatibility": "Plugin API v1（SPI 2.0 通用契约），目标框架 net10.0，最低宿主版本 2.0.0；已移除 1.x 领域共享契约依赖，支持通过「插件中心」平滑升级至 2.0.0。",
+    "Changelog": "2.0.0：迁移至 BotAgent.Plugin.Contracts 2.0 通用 SPI，移除 1.x 专属领域共享契约依赖并对齐宿主 2.0.0 插件契约基线；最低宿主版本升级为 2.0.0。",
+    "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+    "PermissionNotes": "声明 tools.execute；仅访问宿主注入的当前会话上下文端口，不外传未授权会话。",
+    "Tags": [
+      "会话纪要",
+      "会话策略",
+      "官方包"
+    ],
+    "Runtime": "dotnet",
+    "SourceKind": "official"
+  }
+}
