@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: ZhaoJun233/bot-agent
-          ref: 6032dbb0f4d860ac2c116dc0930d9c6a436d86d5
+          ref: f19e9be960270d67b15aa0fad162353f01b27070
           path: candidate/artifacts/host-current
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -136,6 +136,10 @@ jobs:
                   check=True,
               )
           PY
+      - name: Official plugins TestKit suite against host-current
+        run: |
+          dotnet build artifacts/host-current/src/BotAgent.TestKit/BotAgent.TestKit.csproj -c Release -o artifacts/host-sdk
+          dotnet run --project tests/OfficialPlugins.TestKitTests/OfficialPlugins.TestKitTests.csproj -c Release -p:PluginSdkPath="$GITHUB_WORKSPACE/candidate/artifacts/host-sdk"
       - name: Independent quota UI build (migrated from bot-agent)
         run: |
           mkdir -p "$RUNNER_TEMP/quota-ui/plugins-src/token-quota" "$RUNNER_TEMP/quota-ui/sdk"

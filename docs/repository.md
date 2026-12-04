@@ -1,8 +1,6 @@
-# 多插件、多版本仓库描述 v1（M2 候选）
+# 多插件、多版本仓库描述 v1
 
-本契约是可选的导入描述层，不替换旧技术索引，不重新打包已有 Release，也不授权执行 Python。
-本分支的仓库描述仅登记已经存在的 Hello 1.0.0；多插件、多版本行为用合成清单测试，不能把测试版本当作已发布插件。
-宿主端对应能力仍需使用支持 M2 的版本；提交本文件不等于部署宿主或完成整个 issue #152。
+本契约定义多版本导入描述层，不替换旧技术索引，也不覆盖已有不可变 Release。当前 `repository.json` 已收录 14 个插件（13 个官方 `preset.feature.*` 插件与 `community.example.hello`），`python-repository.json` 收录 `community.example.python-echo`。
 
 ## 三个文件的职责
 
@@ -43,8 +41,7 @@ python tools/validate_presentation.py
 python -m unittest discover -s tools -p 'test_*.py'
 ```
 
-CI 仍保留旧 schema、Release pins、ZIP 与 SDK 检查，只增加新的仓库描述检查。
-当前技术发布 schema 仍为 .NET 8/API 1；宿主能解析其他目标框架不等于本仓库发布契约已扩展，也不等于执行兼容性矩阵已经完成。
+CI 保留旧 schema、Release pins、ZIP 与 SDK 检查，并覆盖多版本仓库描述校验。当前 `.NET` 清单 `TargetFramework` 支持 `net8.0` 与 `net10.0`（官方 SPI 2.0 插件统一为 `net10.0`）。
 
 ## 宿主发现与来源固定
 
@@ -64,7 +61,7 @@ CI 仍保留旧 schema、Release pins、ZIP 与 SDK 检查，只增加新的仓�
 - 预览不下载 ZIP、不写设置、不产生安装回执、不加载 DLL。此时摘要与归档验证只能标为“确认时验证”，不能显示已完成。
 - 预览绑定调用者、完整清单、安装状态 revision、来源快照和有效期；缓存最多 64 项、总序列化载荷预算 8 MiB（不是 CLR 堆占用测量），有效期 10 分钟，失效后必须重新预览。
 - 确认前重查安装状态、依赖与来源：分支/tag 移动、索引/说明变化、清单篡改、过期或其他调用者的预览均拒绝。
-- 审核声明不是运行时隔离；高级 JSON 不接受用户追加的审核/运行时授权信息。撤销治理仍属 M4 后续工作。
+- 审核声明不是运行时隔离；高级 JSON 不接受用户追加的审核/运行时授权信息。治理撤销由 [`governance.json`](<../governance.json>) 与宿主 `PluginGovernanceService` 强制执行。
 - 同一已完成意图的幂等重试返回原回执，不因预览后来过期而重复下载或重复安装。
 
 安装后业务能力默认禁用，旧的启用意图不能让重新安装的插件在热应用或重启时自动启用。

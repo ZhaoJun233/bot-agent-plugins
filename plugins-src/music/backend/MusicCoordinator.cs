@@ -1,3 +1,4 @@
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Music;
 
 namespace BotAgent.Packages.Music;
@@ -6,7 +7,7 @@ namespace BotAgent.Packages.Music;
 /// Package-owned music runtime coordinator: owns listening orchestration, panel self-test state,
 /// share resolution + legacy link fallback, cooldown enforcement, and one-shot listening notes.
 /// </summary>
-public sealed class MusicCoordinator : IMusicRuntimeContribution
+public sealed class MusicCoordinator : IMusicRuntimeContribution, IConversationLifecycleContribution
 {
     private readonly MusicPolicyEngine _policy;
     private readonly IMusicHostPorts? _ports;
@@ -37,6 +38,8 @@ public sealed class MusicCoordinator : IMusicRuntimeContribution
 
     public void ClearConversation(string sourceKey)
         => _policy.ClearConversation(sourceKey);
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     public async Task<string?> TestByNameAsync(string song, CancellationToken ct)
     {

@@ -38,7 +38,7 @@ python tools/marketplace_gate.py premerge --repository OWNER/REPO --pr NUMBER --
 4. 添加 canonical submission、维护者 review 和生成目录，形成候选 C；`sourceRevision` 指向 S，不指向包含其自身证据的 C。review 绑定 ID、版本、源提交和 ZIP 哈希。C 的审核和 gate 另行记录。
 5. 下载验证和 C 的候选检查通过后才合并目录。生成器会直接广告所有未被 withdrawn/revoked 的投稿，没有 pending 发布状态。
 
-Hello 1.0.0 的既有资产保持原样。Python 示例发布在本市场仓库；未完成真实 Release 与下载核验时 Python feed 为空。跨仓库规则以合成契约测试验证，不宣称已经完成真实外部作者演练。
+Hello 1.0.0 的既有资产保持原样；Hello 1.0.1 与 Python 示例（`community.example.python-echo` 1.0.0/1.0.1）均已完成发布与审核并收录于各自目录。跨仓库规则以合成契约测试与 `OfficialPlugins.TestKitTests` 验证，不宣称已经完成真实外部作者演练。
 
 ## 治理刷新和失败处理
 
@@ -50,6 +50,6 @@ Hello 1.0.0 的既有资产保持原样。Python 示例发布在本市场仓库�
 
 ## 原生检查与验收记录
 
-运行 `python tools/generate_catalog.py --check`、`python -m unittest discover -s tools -p 'test_*.py'`，构建 Hello 和模板，执行工作流中的两代真实宿主 ABI 探针。固定包另用 `tools/verify_release.py` 对比发布前和独立下载副本，不能把同一文件传两次当成网络发布证明。
+运行 `dotnet build OfficialPlugins.slnx -c Release`、`python tools/build_official_releases.py`、`python tools/generate_catalog.py --check`、`python -m unittest discover -s tools -p 'test_*.py'`，构建 Hello 和模板，执行工作流中的 `ContractProbe` 与 `OfficialPlugins.TestKitTests` 探针。固定包另用 `tools/verify_release.py` 对比发布前和独立下载副本，不能把同一文件传两次当成网络发布证明。
 
 交付记录逐项写明：源码/目录提交、SDK 与包哈希、用户批准、真实 Release URL、Windows/Linux 原生命令和退出码、合成/真实范围及未通过项。仓库设置、治理演练、宿主界面和生命周期各有独立证据；不得由目录单测推断整个市场验收完成。

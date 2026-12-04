@@ -1,3 +1,4 @@
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Profiles;
 
 namespace BotAgent.Packages.Profiles;
@@ -6,7 +7,7 @@ namespace BotAgent.Packages.Profiles;
 /// Package-owned profiles runtime coordinator: owns the background persona summarization timer,
 /// per-item revocation checks, counters, and scoped profile presentation policy.
 /// </summary>
-public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposable
+public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IConversationLifecycleContribution, IDisposable
 {
     private readonly object _timerSync = new();
     private readonly SemaphoreSlim _summaryGate = new(1, 1);
@@ -47,6 +48,8 @@ public sealed class ProfilesCoordinator : IProfilesRuntimeContribution, IDisposa
 
     public void NotifyConversationDeleted(string sourceKey)
         => _policy.NotifyConversationDeleted(sourceKey);
+
+    public void OnConversationDeleted(string sourceKey) => NotifyConversationDeleted(sourceKey);
 
     public bool WasConversationDeleted(string sourceKey)
         => _policy.WasConversationDeleted(sourceKey);

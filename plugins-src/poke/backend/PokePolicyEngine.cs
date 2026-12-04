@@ -1,3 +1,4 @@
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Poke;
 
 namespace BotAgent.Packages.Poke;
@@ -6,7 +7,7 @@ namespace BotAgent.Packages.Poke;
 /// Owns per-conversation poke cooldowns, recent-poker validation, and anti-spam poke-back gates.
 /// Operates independently even when mood/vibes sinks are absent.
 /// </summary>
-public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) : IPokePolicy
+public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) : IPokePolicy, IConversationLifecycleContribution
 {
     private const int MaxTrackedConversations = 4096;
     private static readonly TimeSpan EntryTtl = TimeSpan.FromHours(24);
@@ -92,6 +93,8 @@ public sealed class PokePolicyEngine(IPokeInteractionFactSink? factSink = null) 
             _lastPokeSent.Remove(sourceKey);
         }
     }
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     private static void EvictIfNeeded<TValue>(
         Dictionary<string, TValue> dict,

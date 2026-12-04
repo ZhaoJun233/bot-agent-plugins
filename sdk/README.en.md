@@ -1,25 +1,30 @@
-# Minimal compile-time SDK and template
+# BotAgent Plugin SDK & TestKit Guide (SPI 2.0)
 
 English | [简体中文](README.md)
 
-[PluginApi.cs](BotAgent.PluginApi/PluginApi.cs) declares only the existing public IBotPlugin, PluginCategory and PluginContext contract. It is not a replacement runtime and exposes no other host internals. Its assembly identity is BotAgent.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null.
+This directory provides the compile-time SDK shims and shared contract projects for `.NET 10` (SPI 2.0) and `net8.0` plugins:
 
-The contract is from the public [BotAgent API snapshot](https://github.com/ZhaoJun233/bot-agent/blob/c37c818a16a1b489c3a4d5f2c6d7a9dce42776e7/src/BotAgent.Core/Domain/Plugins/IBotPlugin.cs) and [PluginContext](https://github.com/ZhaoJun233/bot-agent/blob/c37c818a16a1b489c3a4d5f2c6d7a9dce42776e7/src/BotAgent.Core/Domain/Plugins/PluginContext.cs). MIT attribution is preserved in [NOTICE](../NOTICE) and [LICENSE](../LICENSE). No private host repository or history is needed.
+1. **[`BotAgent.PluginApi`](BotAgent.PluginApi/BotAgent.PluginApi.csproj)**: Multi-targeted (`net8.0;net10.0`) compile-time API shim exposing `IBotPlugin`, `PluginCategory`, and `PluginContext` under assembly name `BotAgent.Core` (`1.0.0` compatibility identity). On `net10.0`, it references `BotAgent.Plugin.Contracts` and forwards the host SPI 2.0 surface via [`HostApiSurface.cs`](BotAgent.PluginApi/HostApiSurface.cs).
+2. **[`sdk/contracts/`](contracts/) (4 SPI `2.0.0` contract projects targeting `net10.0`)**:
+   - `BotAgent.Plugin.Contracts`: Core SPI 2.0 interfaces (`ITurnContextContributor`, `ITurnDeliveryContributor`, `IPluginCommandContributor`, `IPluginEventContributor`, `IPluginScheduledJobContributor`, `IConversationLifecycleContribution`, etc.).
+   - `BotAgent.Media.Contracts`, `BotAgent.Profiles.Contracts`, and `BotAgent.Quota.Contracts` (`Version = 2.0.0`).
+3. **[`sdk/ui/`](ui/README.md)**: TypeScript shared UI bridge types (`PluginUiBridge`) and theme tokens for sandboxed plugin UIs.
 
-Build the example from the repository root:
+## Building & Testing Locally
 
-~~~sh
+```sh
+# Build all 13 official SPI 2.0 plugins, PluginApi, and the 4 contract assemblies
+dotnet build OfficialPlugins.slnx -c Release
+
+# Run the full 13-plugin BotAgent.TestKit verification suite against a host plugin-sdk drop
+dotnet run --project tests/OfficialPlugins.TestKitTests -c Release -p:PluginSdkPath=/absolute/path/to/plugin-sdk
+
+# Build the legacy net8.0 example / template and verify ABI assignability
 dotnet build examples/HelloPlugin/HelloPlugin.csproj -c Release
-~~~
-
-Build the [template](../templates/PluginTemplate/PluginTemplate.csproj) with an **absolute path** to your host-owned Core DLL (or the built compile-time shim). Replace the placeholder path on your machine:
-
-~~~sh
 dotnet build templates/PluginTemplate/PluginTemplate.csproj -c Release -p:BotAgentCorePath=/absolute/path/to/BotAgent.Core.dll
-~~~
+dotnet run --project tests/ContractProbe -c Release -- sdk/BotAgent.PluginApi/bin/Release/net8.0/BotAgent.Core.dll examples/HelloPlugin/bin/Release/net8.0/HelloPlugin.dll
+```
 
-Do not copy BotAgent.Core.dll into plugin output or release archives. Both sample projects disable runtime copying of this reference, and the package validator rejects it. Do not add a runtime NuGet restore or source compilation step to your installer. Build on a development machine or CI only.
+> **Never Bundle Host Assemblies**: Never place `BotAgent.Core.dll`, `BotAgent.Plugin.Contracts.dll`, or `BotAgent.TestKit.dll` inside a plugin ZIP; only explicitly declared business contract DLLs (`Media`, `Profiles`, `Quota`) belong alongside plugin assemblies. Always verify against a real host SDK via [`ContractProbe`](../tests/ContractProbe/Program.cs) or [`OfficialPlugins.TestKitTests`](../tests/OfficialPlugins.TestKitTests/Program.cs) before release.
 
-A plugin must have a public parameterless entry constructor, stable Id and fixed Version, IsPreset=false, and a safe asynchronous lifecycle. Keep constructors side-effect free. Cancellation and shutdown should release resources. The included example deliberately performs no host service lookup and sends no messages.
-
-Before publishing, run [ContractProbe](../tests/ContractProbe/Program.cs) against an actual host Core DLL, not only this shim. It verifies assignability, metadata and initialize/shutdown behavior. CI repeats this against the pinned public host snapshot; this catches accidental divergence in the reference API. The probe does not prove arbitrary third-party plugins are safe or compatible with every host build.
+MIT attribution is preserved in [NOTICE](../NOTICE) and [LICENSE](../LICENSE).

@@ -12,16 +12,16 @@ M2 候选补充：如果存在 [多版本描述](<repository.md>)，发布侧也
 
 ## 身份与来源
 
-- `Runtime`: builtin / dotnet / python；`SourceKind`: builtin / official / community。Python 是预留的展示词汇，不表示当前目录或宿主能够安装运行 Python。当前技术清单只接受 .NET 包。
-- **内置**：Runtime 与 SourceKind 均为 builtin，PackageSha256 为 null。只有实际宿主预设注册表中的 ID+版本才会投影到 builtinPlugins，展示目录不能创建内置能力。无 manifest、下载、安装、升级、回滚或卸载操作；版本随宿主走。
+- `Runtime`: `builtin` / `dotnet` / `python`；`SourceKind`: `builtin` / `official` / `community`。当前目录已拆分托管 `.NET`（`presentation.json`）与独立 Python Worker Feed（`python-presentation.json` / `python-repository.json`）。
+- **内置**：若宿主保留内置预设（当前市场 `catalog/builtins.json` 已清空为 0 项，13 个 `preset.feature.*` 插件均已迁出由官方市场分发），只有实际宿主预设注册表中的 ID+版本才会投影到 `builtinPlugins`，展示目录不能创建内置能力。
 - **外部包**：必须精确匹配技术目录的 ID、Version、Sha256。展示信息不能替换下载地址或其他执行字段。无法匹配时不附加该条展示信息。
-- 首批恰好八项内置 + 一个 Hello 示例，不为凑数量制造空包。内置的开关与设置仍走现有宿主页面，不改回复策略或设置存储。
+- **当前范围**：`reviews/` 已支持独立审核声明（`hello 1.0.0` 仍故意保留为 `unreviewed` 基线，其余已发布官方与示例包均附审核记录），历史 M1 基线记录见 [M0/M1 基线](m1-baseline.md)。
 
 ## 审核不是永久勋章
 
 `Review` 必填 Status、Version、Sha256，分别绑定该条的确切版本和包哈希。Status 为 unreviewed 或 reviewed。reviewed 还要求 Reviewer、RFC3339 ReviewedAt、40/64 位十六进制 SourceRevision；说明 Notes 可选。升级到其他版本或替换字节不能继承审核状态。内置能力显示“随宿主提供”，禁止伪装成独立审核包。
 
-首批所有记录均为 unreviewed。Hello 发布资产的 SHA256 与目录一致，只证明字节与可信目录相符，**不证明插件安全**。本阶段不实现审核人身份认证、签名、风险数据库或撤销强制执行。即使未来存在完整审核声明，也不是沙箱承诺；.NET 插件在宿主进程内运行，权限表仅为披露。
+`reviews/` 之外保留 `hello 1.0.0` 作为未审核基线，只证明字节与可信目录相符，**不证明插件安全**。即使存在完整审核声明，也不是沙箱承诺；.NET 插件在宿主进程内运行，权限表仅为披露。
 
 ## 兼容与失败语义
 

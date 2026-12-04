@@ -1,6 +1,6 @@
 # Python 工作进程作者指南 / Python worker author guide
 
-这是 M5 本地实现说明，不表示已发布 ZIP、已配置 GitHub 保护或已通过真实部署验收。所有演示输入均为合成数据。
+本指南说明 `ApiVersion: 2` Python Worker 插件的打包、目录 Feed 与运行时隔离边界（`community.example.python-echo` `1.0.0`/`1.0.1` 已在 `python-repository.json` 发布；完整生产矩阵与主机隔离需部署侧单独核实）。所有演示输入均为合成数据。
 
 ## 运行时边界 / Runtime boundary
 
@@ -66,4 +66,4 @@ python tools/probe_python_example.py --archive artifacts/python-stage/community.
 
 贡献者 job 从 PR base commit 加载校验器/schema/dependencies；candidate 只是只读数据，read-only token、无提交脚本/构建/包运行、无工作流/审核/治理修改权限。Python 生成文件通过相同边界。独立维护者环境审核不等于已配置 GitHub required reviewers/rulesets；请参阅 [M4 信任边界](<m4-market.md>)。首次增加校验器的 bootstrap PR 不能伪装成普通数据 PR。
 
-原生命令：先构建受信任 Hello 示例与 `artifacts/release`（继承测试前置），再运行 `python -m unittest discover -s tools -p "test_*.py"`。Python 边界共享 [fixture](<../tests/fixtures/python-contract.json>)，不包含真实账号、对话、下载或 token。发布、真实公开宿主矩阵、GitHub 保护均需独立外部证据；本任务未执行。
+原生命令：先构建官方套件及受信任 Hello 示例，再运行 `python -m unittest discover -s tools -p "test_*.py"`（`tooling.yml` 已在 Docker Python 3.11 环境中同步运行协议探针）。Python 边界共享 [fixture](<../tests/fixtures/python-contract.json>)，不包含真实账号、对话、下载或 token。真实公开宿主生产环境与 GitHub 分支保护配置仍以线上实际核验为准。

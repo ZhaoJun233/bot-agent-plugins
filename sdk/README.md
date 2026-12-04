@@ -1,25 +1,30 @@
-# 编译期最小 SDK 与模板
+# BotAgent 插件 SDK 与测试工具指南（SPI 2.0）
 
 简体中文 | [English](README.en.md)
 
-[PluginApi.cs](BotAgent.PluginApi/PluginApi.cs) 仅声明现有的公开 `IBotPlugin`、`PluginCategory` 与 `PluginContext` 契约。它并非可替代的运行时，亦不暴露任何宿主内部实现。其程序集标识为 `BotAgent.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null`。
+本目录提供面向 `.NET 10`（SPI 2.0）与 `net8.0` 兼容插件的编译期 SDK 与共享契约：
 
-该契约源自公开的 [BotAgent API 快照](https://github.com/ZhaoJun233/bot-agent/blob/c37c818a16a1b489c3a4d5f2c6d7a9dce42776e7/src/BotAgent.Core/Domain/Plugins/IBotPlugin.cs) 以及 [PluginContext](https://github.com/ZhaoJun233/bot-agent/blob/c37c818a16a1b489c3a4d5f2c6d7a9dce42776e7/src/BotAgent.Core/Domain/Plugins/PluginContext.cs)。MIT 开源归属已在 [NOTICE](../NOTICE) 与 [LICENSE](../LICENSE) 中完整保留。无需访问宿主私有仓库或提交历史即可进行开发。
+1. **[`BotAgent.PluginApi`](BotAgent.PluginApi/BotAgent.PluginApi.csproj)**：多目标 **`net8.0;net10.0`** 编译期垫片。声明 `IBotPlugin`、`PluginCategory`、`PluginContext`；在 `net10.0` 下同时引用 `BotAgent.Plugin.Contracts` 并通过 [`HostApiSurface.cs`](BotAgent.PluginApi/HostApiSurface.cs) 暴露与宿主一致的类型转发与 SPI 2.0 表面（程序集名保持 `BotAgent.Core`，兼容 `1.0.0` 标识）。
+2. **[`sdk/contracts/`](contracts/)（4 个 SPI `2.0.0` 契约工程，`net10.0`）**：
+   - `BotAgent.Plugin.Contracts`：核心 SPI 2.0 契约（含 `ITurnContextContributor`、`ITurnDeliveryContributor`、`IPluginCommandContributor`、`IPluginEventContributor`、`IPluginScheduledJobContributor`、`IConversationLifecycleContribution` 等）。
+   - `BotAgent.Media.Contracts`、`BotAgent.Profiles.Contracts`、`BotAgent.Quota.Contracts`：媒体、画像与配额共享业务契约（`Version = 2.0.0`）。
+3. **[`sdk/ui/`](ui/README.md)**：供插件前端共享 `PluginUiBridge`、对话框与深浅主题变量的 TypeScript 契约。
 
-从仓库根目录构建示例插件：
+## 本地构建与验证
 
-~~~sh
+```sh
+# 构建全部 13 个官方 SPI 2.0 插件与 4 个契约工程
+dotnet build OfficialPlugins.slnx -c Release
+
+# 运行全部 13 个官方插件的 BotAgent.TestKit 合成校验（需指向宿主导出的 plugin-sdk 目录）
+dotnet run --project tests/OfficialPlugins.TestKitTests -c Release -p:PluginSdkPath=/absolute/path/to/plugin-sdk
+
+# 构建传统 net8.0 示例或模板
 dotnet build examples/HelloPlugin/HelloPlugin.csproj -c Release
-~~~
-
-使用宿主自身拥有的 Core DLL（或编译出的编译期垫片）的**绝对路径**构建[模板工程](../templates/PluginTemplate/PluginTemplate.csproj)。请将以下占位路径替换为你本机的实际路径：
-
-~~~sh
 dotnet build templates/PluginTemplate/PluginTemplate.csproj -c Release -p:BotAgentCorePath=/absolute/path/to/BotAgent.Core.dll
-~~~
+dotnet run --project tests/ContractProbe -c Release -- sdk/BotAgent.PluginApi/bin/Release/net8.0/BotAgent.Core.dll examples/HelloPlugin/bin/Release/net8.0/HelloPlugin.dll
+```
 
-**严禁**将 `BotAgent.Core.dll` 复制到插件输出目录或发布压缩包中。两个示例工程均已禁用此引用的运行时本地复制（CopyLocal），且包校验工具会显式拒绝包含该 DLL 的压缩包。切勿在安装流程中引入运行时 NuGet 还原或源码编译步骤。所有构建均应仅在开发机或 CI 环境中完成。
+> **禁止打包**：**严禁**将 `BotAgent.Core.dll`、`BotAgent.Plugin.Contracts.dll` 或 `BotAgent.TestKit.dll` 复制到插件发布 ZIP 中；只有清单显式声明的业务共享契约 DLL（`Media` / `Profiles` / `Quota`）可随插件一起校验打包。运行时以宿主自身加载的程序集为准；在正式发布前请务必基于真实宿主 SDK 运行 [`ContractProbe`](../tests/ContractProbe/Program.cs) 或 [`OfficialPlugins.TestKitTests`](../tests/OfficialPlugins.TestKitTests/Program.cs)（`PluginSdkPath` 指向真实宿主 `plugin-sdk`）。
 
-插件必须具备公共无参入口构造函数、稳定的 Id 与固定的 Version，设置 `IsPreset = false`，并具备安全的异步生命周期。构造函数应保持无副作用。取消信号（Cancellation）与关机信号（Shutdown）触发时必须释放所占用的资源。内置的示例插件特意未进行任何宿主服务查找，亦不发送任何消息。
-
-在发布前，请使用真实宿主的 Core DLL（而非仅使用垫片程序集）运行[契约探针（ContractProbe）](../tests/ContractProbe/Program.cs)。探针会验证类型可赋值性、元数据以及初始化/关机行为。CI 会针对锁定的公开宿主快照重复此项测试，以防参考 API 发生意外分歧。探针测试并不能证明任意第三方插件代码是安全的，或能与每一个宿主构建完全兼容。
+开源归属见 [NOTICE](../NOTICE) 与 [LICENSE](../LICENSE)。

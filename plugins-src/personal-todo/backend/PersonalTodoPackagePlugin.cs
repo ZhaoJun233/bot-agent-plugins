@@ -108,7 +108,7 @@ internal sealed class PersonalTodoTools(PersonalTodoCoordinator coordinator) : I
             "", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             []),
-        new(new("todo.add", ToolCategory.ConversationRead, "新增个人待办（仅限可靠私聊/工作台）", false, "todo.actions",
+        new(new("todo.add", ToolCategory.TodoWrite, "新增个人待办（仅限可靠私聊/工作台）", false, "todo.actions",
             "title, notes?, priority(1-3)?, due?", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [
@@ -117,11 +117,11 @@ internal sealed class PersonalTodoTools(PersonalTodoCoordinator coordinator) : I
                 new("priority", Required: false, MinLength: 1, MaxLength: 1),
                 new("due", Required: false, MinLength: 1, MaxLength: 64)
             ]),
-        new(new("todo.complete", ToolCategory.ConversationRead, "标记个人待办为已完成并取消关联提醒", false, "todo.actions",
+        new(new("todo.complete", ToolCategory.TodoWrite, "标记个人待办为已完成并取消关联提醒", false, "todo.actions",
             "todoId", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [new("todoId", Required: true, MinLength: 3, MaxLength: 64)]),
-        new(new("todo.delete", ToolCategory.ConversationRead, "删除个人待办并取消关联提醒", false, "todo.actions",
+        new(new("todo.delete", ToolCategory.TodoWrite, "删除个人待办并取消关联提醒", false, "todo.actions",
             "todoId", ToolDefaultPolicy.FollowSwitch,
             FeatureKey: ToolFeature.PersonalTodo, Origin: ToolOrigin.Plugin),
             [new("todoId", Required: true, MinLength: 3, MaxLength: 64)])

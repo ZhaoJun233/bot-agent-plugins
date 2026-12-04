@@ -14,6 +14,6 @@ python tests/PythonExampleProbe/probe.py \
   artifacts/python-echo-1.0.0-release artifacts/python-echo-1.0.1-release
 ```
 
-这些是生产者源码和待审候选。固定合并源码、完整清单与 ZIP 需经维护者批准、不可变 Release 和独立下载复检，再通过独立目录 PR 上架。进程隔离、空权限声明和 `read_only` 提示均不构成安全沙箱或工具授权；探针使用合成数据，不代表真实机器人业务验收。
+这些源码对应已在 `python-repository.json` 与 `reviews/community.example.python-echo/` 发布并收录的两个版本（`1.0.0`、`1.0.1`）；任何后续新版本仍须遵循固定提交、不可变 Release、独立下载复检与目录 PR 上架流程。进程隔离、空权限声明和 `read_only` 提示均不构成安全沙箱或工具授权；探针使用合成数据，不代表真实机器人业务验收。
 
 The versioned workers expose their actual version in the synthetic echo result. The workflow packages the canonical host SDK bytes, then tests both ZIPs through the existing protocol. Source/artifact approval and catalog admission are separate; the process and readonly annotation do not provide a security sandbox or bypass host authorization.

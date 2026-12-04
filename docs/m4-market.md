@@ -1,4 +1,6 @@
-# M4 MARKET: canonical catalog, review and governance
+# M4 MARKET: canonical catalog, review and governance (Historical Milestone Snapshot)
+
+> **Historical Note**: This specification captures the 2026-11 M4 marketplace governance rollout. In current CI (`.github/workflows/tooling.yml`), `net10.0` `ContractProbe` and `OfficialPlugins.TestKitTests` actively run against pinned `host-reference` and `host-current` revisions, and `index.json` / `python-repository.json` hold live official and community releases.
 
 ## Data ownership and reproducibility
 

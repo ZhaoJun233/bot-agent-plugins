@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>OfficialPlugins.TestKitTests</AssemblyName>
+    <RootNamespace>OfficialPlugins.TestKitTests</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BotAgent.Core" HintPath="$(PluginSdkPath)/BotAgent.Core.dll" />
+    <Reference Include="BotAgent.Plugin.Contracts" HintPath="$(PluginSdkPath)/BotAgent.Plugin.Contracts.dll" />
+    <Reference Include="BotAgent.Media.Contracts" HintPath="$(PluginSdkPath)/BotAgent.Media.Contracts.dll" />
+    <Reference Include="BotAgent.Profiles.Contracts" HintPath="$(PluginSdkPath)/BotAgent.Profiles.Contracts.dll" />
+    <Reference Include="BotAgent.Quota.Contracts" HintPath="$(PluginSdkPath)/BotAgent.Quota.Contracts.dll" />
+    <Reference Include="BotAgent.TestKit" HintPath="$(PluginSdkPath)/BotAgent.TestKit.dll" />
+  </ItemGroup>
+
+</Project>

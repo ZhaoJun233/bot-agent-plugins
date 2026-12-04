@@ -8,4 +8,4 @@ PluginUiBridge 是 D1 同进程 Vue 页面组合接口。只公开类型与调�
 - operations 由宿主预先绑定身份与操作类型。list 必须可响应式追踪、保留稳定未变记录引用并返回不可变投影。begin 检查当前所有权和权限；mark 只能处理同种操作的原键，允许卸载或锁定后的原作用域晚到回执完成登记。不得跨身份重建请求或自动重放。
 - requestError 只把真实传输错误投影为 status/code；toUiError 提供安全文案。newOperationKey 产生原请求键。protectDraft 在组件 setup 中调用，由宿主绑定和清理离页提示。
 
-runtime UI 的资源摘要、消息协议、版本错配拒写、激活代次与旧 UI 续存由 D2 另行完成；当前契约不承担这些尚未实现的保证。
+Runtime UI 的资源摘要、会话票据签发（`/zba/v1/plugins/{id}/ui/sessions`）、严格 CSP 沙箱资源交付（`/zba/v1/plugins/{id}/ui/{sha256}/{ticket}/{*asset}`）及主题/代次协议均已随宿主 D2 与 SPI 2.0 落地。

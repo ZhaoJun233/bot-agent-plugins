@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using BotAgent.Domain.Plugins;
 using BotAgent.Domain.Stickers;
 using BotAgent.Services.Stickers;
 
@@ -7,7 +8,7 @@ namespace BotAgent.Packages.Stickers;
 /// <summary>
 /// Owns sticker cooldown / same-sticker anti-repeat gating and magic-number payload validation.
 /// </summary>
-public sealed class StickerPolicyEngine : IStickerPolicyContribution
+public sealed class StickerPolicyEngine : IStickerPolicyContribution, IConversationLifecycleContribution
 {
     private const int MaxTrackedConversations = 4096;
     private static readonly TimeSpan EntryTtl = TimeSpan.FromHours(24);
@@ -84,4 +85,6 @@ public sealed class StickerPolicyEngine : IStickerPolicyContribution
 
     public void ClearConversation(string sourceKey)
         => _lastSent.TryRemove(sourceKey, out _);
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 }
