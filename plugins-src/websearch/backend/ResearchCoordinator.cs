@@ -1,3 +1,4 @@
+using BotAgent.Domain.Plugins;
 using BotAgent.Services.Net;
 
 namespace BotAgent.Packages.WebSearch;
@@ -10,7 +11,7 @@ namespace BotAgent.Packages.WebSearch;
 /// 要不要过能力闸门、搜完要不要再给模型一次开口机会、失败要不要记一次参与状态，
 /// 都属于"一次回复该怎么走"。这里只做"出网拿资料 + 把资料攒成一段笔记"。
 /// </summary>
-internal sealed class ResearchCoordinator : IResearchUseCase, IResearchDiagnostics
+internal sealed class ResearchCoordinator : IResearchUseCase, IResearchDiagnostics, IConversationLifecycleContribution
 {
     private const int MaxTrackedSessions = 256;
 
@@ -150,6 +151,8 @@ internal sealed class ResearchCoordinator : IResearchUseCase, IResearchDiagnosti
             _notes.TryRemove(sourceKey, out _);
         }
     }
+
+    public void OnConversationDeleted(string sourceKey) => ClearConversation(sourceKey);
 
     /// <summary>面板自测：真跑一次搜索，把结果（或失败原因）原样给面板看。</summary>
     public async Task<WebSearchResult> TestSearchAsync(string query, CancellationToken ct)
