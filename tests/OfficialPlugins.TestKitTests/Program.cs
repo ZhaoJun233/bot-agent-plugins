@@ -1,4 +1,4 @@
-// Synthetic BotAgent.TestKit verification covering all 13/13 official feature plugins at 2.0.0.
+// Synthetic BotAgent.TestKit verification covering all 13/13 official SPI 2.0 feature plugins.
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Text.Json;
@@ -35,13 +35,17 @@ void Check(bool ok, string label)
 async Task<(AssemblyLoadContext Ctx, IBotPlugin Plugin, IPluginContributionSource Source)> LoadAsync(
     string folder, string assemblyName, string entryType, TestServices? services = null)
 {
+    var manifestPath = Path.Combine(repoRoot, "plugins-src", folder, "manifest.template.json");
+    using var manifestDoc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+    var expectedVersion = manifestDoc.RootElement.GetProperty("Version").GetString()
+        ?? throw new InvalidOperationException($"Missing Version in {manifestPath}");
     var dll = Path.Combine(repoRoot, "plugins-src", folder, "backend", "bin", "Release", "net10.0", assemblyName + ".dll");
     if (!File.Exists(dll)) throw new FileNotFoundException("Built plugin DLL missing: " + dll);
     var ctx = new PluginLoadContext(Path.GetDirectoryName(dll)!);
     var asm = ctx.LoadFromAssemblyPath(dll);
     var type = asm.GetType(entryType, throwOnError: true)!;
     var plugin = (IBotPlugin)Activator.CreateInstance(type)!;
-    Check(plugin.Version == "2.0.0", $"{plugin.Id} reports Version 2.0.0");
+    Check(plugin.Version == expectedVersion, $"{plugin.Id} reports Version {expectedVersion} (actual={plugin.Version})");
     await plugin.InitializeAsync(new PluginContext(services ?? new TestServices(clock), null), CancellationToken.None);
     var source = plugin as IPluginContributionSource
         ?? throw new InvalidOperationException($"{plugin.Id} missing IPluginContributionSource");

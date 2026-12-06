@@ -8,6 +8,57 @@
   let port = null;
   let session = null;
   let seq = 0;
+  let resizeObserver = null;
+  let resizeRaf = 0;
+  let lastReportedHeight = 0;
+
+  function measureContentHeight() {
+    const rootEl = document.getElementById('app');
+    const bodyHeight = document.body ? document.body.getBoundingClientRect().height : 0;
+    const rootHeight = rootEl ? Math.max(rootEl.getBoundingClientRect().height, rootEl.scrollHeight) : 0;
+    const measured = Math.ceil(Math.max(bodyHeight, rootHeight));
+    return Number.isFinite(measured) && measured > 0 ? measured : 0;
+  }
+
+  function reportHeight(force) {
+    if (!port || !session) return;
+    const height = measureContentHeight();
+    if (height <= 0) return;
+    if (!force && Math.abs(height - lastReportedHeight) < 2) return;
+    lastReportedHeight = height;
+    port.postMessage({
+      type: 'zba.ui.resize',
+      channelId: session.channelId,
+      height: height,
+    });
+  }
+
+  function scheduleResizeReport(force) {
+    if (resizeRaf) {
+      if (!force) return;
+      cancelAnimationFrame(resizeRaf);
+    }
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      reportHeight(Boolean(force));
+    });
+  }
+
+  function mountResizeObserver() {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    lastReportedHeight = 0;
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(() => {
+        scheduleResizeReport(false);
+      });
+      const target = document.getElementById('app') || document.body;
+      if (target) resizeObserver.observe(target);
+    }
+    scheduleResizeReport(true);
+  }
 
   function renderState() {
     if (!session) return;
@@ -29,6 +80,7 @@
           : '活跃代际会话已建立（策略由独立包代际托管）。';
       }
     }
+    scheduleResizeReport(false);
   }
 
   function requestClose() {
@@ -51,6 +103,16 @@
   }
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') requestClose();
+  });
+  window.addEventListener('pagehide', () => {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    if (resizeRaf) {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = 0;
+    }
   });
 
   window.addEventListener('message', (event) => {
@@ -75,5 +137,6 @@
       }
     };
     currentPort.postMessage({ type: 'zba.ui.ready', channelId: session.channelId });
+    mountResizeObserver();
   });
 })();

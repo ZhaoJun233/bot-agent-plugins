@@ -1,0 +1,166 @@
+/* Scheduler runtime UI stylesheet aligned with BotAgent Ink & Mineral tokens */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-muted: #f0f0ec;
+  --fg: #16181a;
+  --muted: #52575c;
+  --border: #e2e2dc;
+  --border-input: #6c716a;
+  --primary: #145a4c;
+  --primary-hover: #0f473c;
+  --on-primary: #ffffff;
+  --accent-soft: #e6f2ef;
+  --accent-deep: #114f43;
+  --bad-bg: #fbe9e7;
+  --bad-text: #ad2419;
+  --font-sans: Inter, "Segoe UI Variable Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171a1d;
+  --surface: #1e2226;
+  --surface-muted: #24292e;
+  --fg: #edeff2;
+  --muted: #adb5bd;
+  --border: #2b3036;
+  --border-input: #80878f;
+  --primary: #4fb39d;
+  --primary-hover: #67c4b0;
+  --on-primary: #0b1c18;
+  --accent-soft: #162d28;
+  --accent-deep: #7ad2be;
+  --bad-bg: #381b19;
+  --bad-text: #ffaba3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+main#app {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.plugin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.status-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--fg);
+}
+
+.jobs-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.job-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+
+.job-row:last-child {
+  border-bottom: none;
+}
+
+.empty-state {
+  padding: 18px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  main#app {
+    padding: 14px 14px 18px;
+  }
+}
