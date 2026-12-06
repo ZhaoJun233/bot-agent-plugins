@@ -5,6 +5,9 @@
   let session = null;
   let seq = 0;
   let loaded = false;
+  let resizeObserver = null;
+  let resizeRaf = 0;
+  let lastReportedHeight = 0;
   const pending = new Map();
   const rowControls = new Map();
 
@@ -14,14 +17,64 @@
   const recoveryPanel = document.getElementById('recovery-panel');
   const recoveryList = document.getElementById('recovery-list');
 
+  function measureContentHeight() {
+    const rootEl = document.getElementById('app');
+    const bodyHeight = document.body ? document.body.getBoundingClientRect().height : 0;
+    const rootHeight = rootEl ? Math.max(rootEl.getBoundingClientRect().height, rootEl.scrollHeight) : 0;
+    const measured = Math.ceil(Math.max(bodyHeight, rootHeight));
+    return Number.isFinite(measured) && measured > 0 ? measured : 0;
+  }
+
+  function reportHeight(force) {
+    if (!port || !session) return;
+    const height = measureContentHeight();
+    if (height <= 0) return;
+    if (!force && Math.abs(height - lastReportedHeight) < 2) return;
+    lastReportedHeight = height;
+    port.postMessage({
+      type: 'zba.ui.resize',
+      channelId: session.channelId,
+      height: height,
+    });
+  }
+
+  function scheduleResizeReport(force) {
+    if (resizeRaf) {
+      if (!force) return;
+      cancelAnimationFrame(resizeRaf);
+    }
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      reportHeight(Boolean(force));
+    });
+  }
+
+  function mountResizeObserver() {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    lastReportedHeight = 0;
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(() => {
+        scheduleResizeReport(false);
+      });
+      const target = document.getElementById('app') || document.body;
+      if (target) resizeObserver.observe(target);
+    }
+    scheduleResizeReport(true);
+  }
+
   function showBanner(text) {
     if (!text) {
       banner.hidden = true;
       banner.textContent = '';
+      scheduleResizeReport(false);
       return;
     }
     banner.hidden = false;
     banner.textContent = text;
+    scheduleResizeReport(false);
   }
 
   function rejectPending(reason) {
@@ -81,11 +134,12 @@
   }
 
   function renderQuotas(page) {
-    listEl.innerHTML = '';
+    listEl.replaceChildren();
     rowControls.clear();
     const items = Array.isArray(page && page.items) ? page.items : [];
     if (items.length === 0) {
       listEl.textContent = '暂无已登记的会话配额记录。';
+      scheduleResizeReport(false);
       return;
     }
     const writable = canWrite();
@@ -97,6 +151,7 @@
       const row = document.createElement('div');
       row.className = 'quota-row';
       const info = document.createElement('div');
+      info.className = 'quota-info';
       const title = document.createElement('strong');
       title.textContent = item.displayName || item.sourceKey;
       const detail = document.createElement('div');
@@ -155,18 +210,20 @@
       row.append(info, controls);
       listEl.append(row);
     }
+    scheduleResizeReport(false);
   }
 
   async function renderPending() {
     try {
       const ops = await callBridge('operations.list');
       const items = Array.isArray(ops) ? ops : [];
-      recoveryList.innerHTML = '';
+      recoveryList.replaceChildren();
       recoveryPanel.hidden = items.length === 0;
       for (const op of items) {
         const row = document.createElement('div');
         row.className = 'quota-row';
         const label = document.createElement('span');
+        label.className = 'recovery-label';
         label.textContent = `${op.target || op.key} (${op.state})`;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -185,6 +242,7 @@
         row.append(label, btn);
         recoveryList.append(row);
       }
+      scheduleResizeReport(false);
     } catch {
       /* ignore when bridge unavailable */
     }
@@ -211,6 +269,7 @@
       }
     }
     await renderPending();
+    scheduleResizeReport(false);
   }
 
   document.getElementById('refresh-btn').addEventListener('click', () => {
@@ -221,6 +280,16 @@
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') void callBridge('dialog.close');
+  });
+  window.addEventListener('pagehide', () => {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
+    if (resizeRaf) {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = 0;
+    }
   });
 
   window.addEventListener('message', (event) => {
@@ -259,6 +328,7 @@
       }
     };
     currentPort.postMessage({ type: 'zba.ui.ready', channelId: session.channelId });
+    mountResizeObserver();
     void refresh();
   });
 })();

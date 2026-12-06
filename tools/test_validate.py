@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import re
 import tempfile
 import unittest
 import zipfile
@@ -106,6 +107,45 @@ class CatalogTests(unittest.TestCase):
                 manifest["Sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
                 with self.assertRaises(ValueError):
                     validate_archive(path, manifest)
+
+    def test_official_ui_plugins_csp_and_theme_hygiene(self):
+        cases = (
+            ("personal-todo", "todo-runtime.js"),
+            ("scheduler", "scheduler-runtime.js"),
+            ("stickers", "stickers-runtime.js"),
+            ("token-quota", "token-quota-runtime.js"),
+        )
+        for folder, runtime_js in cases:
+            with self.subTest(plugin=folder):
+                pdir = ROOT / "plugins-src" / folder
+                manifest = load_json(pdir / "manifest.template.json")
+                self.assertEqual("2.0.1", manifest["Version"])
+                expected_suffix = f"{manifest['Id']}-2.0.1/{manifest['Id']}-2.0.1.zip"
+                self.assertTrue(manifest["DownloadUrl"].endswith(expected_suffix))
+                assets = {a["Path"]: a["ContentType"] for a in manifest["Ui"]["Assets"]}
+                self.assertEqual("text/html; charset=utf-8", assets.get("web/index.html"))
+                self.assertEqual("text/css; charset=utf-8", assets.get("web/style.css"))
+                self.assertEqual("text/javascript; charset=utf-8", assets.get(f"web/{runtime_js}"))
+
+                html_text = (pdir / "web/index.html").read_text(encoding="utf-8")
+                self.assertIn("./style.css", html_text)
+                self.assertIn('id="close-btn"', html_text)
+                self.assertIsNone(re.search(r"<style\b", html_text, re.I))
+                self.assertIsNone(re.search(r"\bstyle\s*=", html_text, re.I))
+
+                css_text = (pdir / "web/style.css").read_text(encoding="utf-8")
+                self.assertIn(":root", css_text)
+                self.assertIn(':root[data-theme="dark"]', css_text)
+                for token in ("#145a4c", "#4fb39d", "#171a1d"):
+                    self.assertIn(token, css_text)
+                for forbidden in ("transition: all", "0.75rem", "#1b6599", "#5fb0e5", "#161c24"):
+                    self.assertNotIn(forbidden, css_text)
+
+                js_text = (pdir / "web" / runtime_js).read_text(encoding="utf-8")
+                for required in ("zba.ui.ready", "zba.ui.resize", "ResizeObserver", "dialog.close"):
+                    self.assertIn(required, js_text)
+                for forbidden_js in (".style.", "setProperty("):
+                    self.assertNotIn(forbidden_js, js_text)
 
 
 if __name__ == "__main__":
