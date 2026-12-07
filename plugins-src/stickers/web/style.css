@@ -1,46 +1,51 @@
-/* Stickers runtime UI stylesheet aligned with BotAgent Ink & Mineral tokens */
+/* Stickers runtime UI stylesheet aligned with BotAgent Swiss Transit Dispatch tokens */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f7f7f5;
-  --surface-muted: #f0f0ec;
-  --fg: #16181a;
-  --muted: #52575c;
-  --border: #e2e2dc;
-  --border-input: #6c716a;
-  --primary: #145a4c;
-  --primary-hover: #0f473c;
-  --on-primary: #ffffff;
-  --accent-soft: #e6f2ef;
-  --accent-deep: #114f43;
-  --bad-bg: #fbe9e7;
-  --bad-text: #ad2419;
+  --bg: #FFFFFF;
+  --surface: #F6F5F0;
+  --surface-muted: #EFECE4;
+  --fg: #16181D;
+  --muted: #4C535C;
+  --border: #DDD9CE;
+  --border-input: #6A717A;
+  --primary: #1D4E89;
+  --primary-hover: #163C6B;
+  --on-primary: #FFFFFF;
+  --accent-soft: #E3ECF7;
+  --accent-deep: #153D6C;
+  --bad-bg: #FDF0EE;
+  --bad-text: #A52218;
   --font-sans: Inter, "Segoe UI Variable Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171a1d;
-  --surface: #1e2226;
-  --surface-muted: #24292e;
-  --fg: #edeff2;
-  --muted: #adb5bd;
-  --border: #2b3036;
-  --border-input: #80878f;
-  --primary: #4fb39d;
-  --primary-hover: #67c4b0;
-  --on-primary: #0b1c18;
-  --accent-soft: #162d28;
-  --accent-deep: #7ad2be;
-  --bad-bg: #381b19;
-  --bad-text: #ffaba3;
+  --bg: #161B22;
+  --surface: #151A20;
+  --surface-muted: #1E242D;
+  --fg: #EDEFF2;
+  --muted: #AEB6C2;
+  --border: #2A313B;
+  --border-input: #78828E;
+  --primary: #5B9BD5;
+  --primary-hover: #73ADE1;
+  --on-primary: #0B1622;
+  --accent-soft: #18293D;
+  --accent-deep: #9BC4EB;
+  --bad-bg: #361B19;
+  --bad-text: #FFA7A0;
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -108,11 +113,11 @@ button {
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 
-button:hover:not(:disabled) {
-  background: var(--surface-muted);
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 button:focus-visible {
@@ -130,9 +135,15 @@ button:disabled {
   color: var(--muted);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background: var(--surface-muted);
-  color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled) {
+    background: var(--surface-muted);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-muted);
+    color: var(--fg);
+  }
 }
 
 .status-line {
@@ -177,5 +188,15 @@ button:disabled {
 @media (max-width: 480px) {
   main#app {
     padding: 14px 14px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition-duration: 0.01ms;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
   }
 }
