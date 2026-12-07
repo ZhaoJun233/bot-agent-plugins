@@ -1,10 +1,10 @@
 {
   "Id": "preset.feature.token-quota",
-  "Version": "2.0.1",
+  "Version": "2.0.2",
   "EntryAssembly": "BotAgent.Package.TokenQuota.dll",
   "EntryType": "BotAgent.Packages.TokenQuota.QuotaPlugin",
   "Sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.token-quota-2.0.1/preset.feature.token-quota-2.0.1.zip",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.token-quota-2.0.2/preset.feature.token-quota-2.0.2.zip",
   "ApiVersion": 1,
   "TargetFramework": "net10.0",
   "MinimumHostVersion": "2.0.0",

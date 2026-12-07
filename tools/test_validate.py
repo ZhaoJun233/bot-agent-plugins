@@ -119,8 +119,8 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(plugin=folder):
                 pdir = ROOT / "plugins-src" / folder
                 manifest = load_json(pdir / "manifest.template.json")
-                self.assertEqual("2.0.1", manifest["Version"])
-                expected_suffix = f"{manifest['Id']}-2.0.1/{manifest['Id']}-2.0.1.zip"
+                self.assertEqual("2.0.2", manifest["Version"])
+                expected_suffix = f"{manifest['Id']}-2.0.2/{manifest['Id']}-2.0.2.zip"
                 self.assertTrue(manifest["DownloadUrl"].endswith(expected_suffix))
                 assets = {a["Path"]: a["ContentType"] for a in manifest["Ui"]["Assets"]}
                 self.assertEqual("text/html; charset=utf-8", assets.get("web/index.html"))
@@ -136,9 +136,18 @@ class CatalogTests(unittest.TestCase):
                 css_text = (pdir / "web/style.css").read_text(encoding="utf-8")
                 self.assertIn(":root", css_text)
                 self.assertIn(':root[data-theme="dark"]', css_text)
-                for token in ("#145a4c", "#4fb39d", "#171a1d"):
+                for token in ("#1D4E89", "#5B9BD5", "#161B22", "[hidden]"):
                     self.assertIn(token, css_text)
-                for forbidden in ("transition: all", "0.75rem", "#1b6599", "#5fb0e5", "#161c24"):
+                for forbidden in (
+                    "transition: all",
+                    "0.75rem",
+                    "#145a4c",
+                    "#4fb39d",
+                    "#171a1d",
+                    "#1b6599",
+                    "#5fb0e5",
+                    "#161c24",
+                ):
                     self.assertNotIn(forbidden, css_text)
 
                 js_text = (pdir / "web" / runtime_js).read_text(encoding="utf-8")
