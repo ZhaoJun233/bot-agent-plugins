@@ -662,6 +662,43 @@
       }
     },
     {
+      "Id": "preset.feature.personal-todo",
+      "Version": "2.0.2",
+      "PackageSha256": "022727e37f73419c6f1e145395f2732d920fca9576c694db34bdff4adf809c3e",
+      "Metadata": {
+        "Name": "个人待办",
+        "Summary": "私聊与个人工作区作用域的待办事项收集、完成与清理。",
+        "Description": "为个人私聊和专属工作区提供轻量任务清单与关联提醒能力，并包含只读来源约束的独立管理弹窗。",
+        "Category": "自动化与效率",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可在私聊或个人工作区中通过工具及弹窗维护待办事项。",
+        "RiskNotice": "仅限个人工作区与私聊访问，不会向群聊暴露个人待办记录。",
+        "Configuration": "可在插件设置中调整单人最大待办数量上限（最高 256 项）。",
+        "Compatibility": "Plugin API v1（SPI 2.0 通用契约），目标框架 net10.0，最低宿主版本 2.0.0；已移除 1.x 领域共享契约依赖，支持通过「插件中心」平滑升级至 2.0.0。",
+        "Changelog": "2.0.2：对齐宿主 Web 控制台 Swiss Transit Dispatch 亮暗双主题与 6 位 hex 色彩/阴影/焦点环令牌，保持受限外部 ./style.css 与 rAF 节流自适应高度一致。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute 及受限 UI 动作 todo.list/save/delete；严格限定仅在私聊及 owner 工作区生效。",
+        "Tags": [
+          "个人待办",
+          "自动化与效率",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "2.0.2",
+          "Sha256": "022727e37f73419c6f1e145395f2732d920fca9576c694db34bdff4adf809c3e",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-12-07T10:25:01Z",
+          "Notes": "维护者已核验 2.0.2 官方插件源码提交（afd971e75ae3）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "afd971e75ae3efc7d0de259f38f8a98e58ba7024"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.poke",
       "Version": "1.1.0",
       "PackageSha256": "fe2e4e87dcb8c33db8ce92b60eb9b65bc96980c74420b960e69e75449caf291e",
@@ -1026,6 +1063,43 @@
       }
     },
     {
+      "Id": "preset.feature.scheduler",
+      "Version": "2.0.2",
+      "PackageSha256": "96bf1531a3c552cb70e96b056925ef02fcb4140a17cc0ce0cf5abf1ded108f68",
+      "Metadata": {
+        "Name": "定时任务与提醒",
+        "Summary": "基于 Cron 表达式与时区校验的定时提醒与周期任务管理。",
+        "Description": "支持一次性提醒与受最小间隔约束的周期性提醒，附带独立沙箱管理弹窗用于查看、新建、启停与检查执行历史。",
+        "Category": "自动化与效率",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在「插件中心」安装并启用后，可通过对话框工具或配套 UI 弹窗创建并管理提醒任务。",
+        "RiskNotice": "周期任务会按设定频率主动触发投递，请避免在多人高频群聊设置过密触发。",
+        "Configuration": "可在插件设置中限制单会话最大任务数、全局最大活跃任务数与周期任务最小间隔（不少于 5 分钟）。",
+        "Compatibility": "Plugin API v1（SPI 2.0 通用契约），目标框架 net10.0，最低宿主版本 2.0.0；已移除 1.x 领域共享契约依赖，支持通过「插件中心」平滑升级至 2.0.0。",
+        "Changelog": "2.0.2：对齐宿主 Web 控制台 Swiss Transit Dispatch 亮暗双主题与 6 位 hex 色彩/阴影/焦点环令牌，保持受限外部 ./style.css 与 rAF 节流自适应高度一致。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "声明 tools.execute 及受限 UI 动作 scheduler.list/save/delete/runs；提醒投递受宿主冷却与会话策略限制。",
+        "Tags": [
+          "定时提醒",
+          "自动化与效率",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "2.0.2",
+          "Sha256": "96bf1531a3c552cb70e96b056925ef02fcb4140a17cc0ce0cf5abf1ded108f68",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-12-07T10:25:01Z",
+          "Notes": "维护者已核验 2.0.2 官方插件源码提交（afd971e75ae3）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "afd971e75ae3efc7d0de259f38f8a98e58ba7024"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.stickers",
       "Version": "1.1.0",
       "PackageSha256": "5baf1b0e50905b2c5e16c64a6369ac8d2e4bb7afe6a55247174c7ebd4dec59bb",
@@ -1170,6 +1244,42 @@
       }
     },
     {
+      "Id": "preset.feature.stickers",
+      "Version": "2.0.2",
+      "PackageSha256": "ede239d2ed3d09d985352fa017c03ce62a342815cd5e98842e0a3f64f7f3acfe",
+      "Metadata": {
+        "Name": "表情包",
+        "Summary": "表情包收录、标签与协同发送入口。",
+        "Description": "宿主可学习收录表情图片、提取标签并按语境发送；预设提供配置入口，魔数校验不是内容安全保证。",
+        "Category": "会话互动",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在表情包管理与配置入口启用后，按宿主的收录和发送策略使用。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "涉及图片处理与存储；启用前确认图片隐私和内容审核策略。",
+        "Configuration": "配置表情包学习、审核与发送策略；请使用合成图片验证。",
+        "Compatibility": "Plugin API v1（SPI 2.0），目标框架 net10.0，最低宿主版本 2.0.0；声明 2.0.0.0 专项共享契约（BotAgent.Media.Contracts）需冷启重启生效，支持平滑升级至 2.0.0。",
+        "Changelog": "2.0.2：对齐宿主 Web 控制台 Swiss Transit Dispatch 亮暗双主题与 6 位 hex 色彩/阴影/焦点环令牌，保持受限外部 ./style.css 与 rAF 节流自适应高度一致。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "会话互动",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "2.0.2",
+          "Sha256": "ede239d2ed3d09d985352fa017c03ce62a342815cd5e98842e0a3f64f7f3acfe",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-12-07T10:25:01Z",
+          "Notes": "维护者已核验 2.0.2 官方插件源码提交（afd971e75ae3）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "afd971e75ae3efc7d0de259f38f8a98e58ba7024"
+        }
+      }
+    },
+    {
       "Id": "preset.feature.token-quota",
       "Version": "1.1.0",
       "PackageSha256": "0c4f5385598df49da0afb4ffd86498e29cc4d5b2bbc18abd6728d9b0da7ed240",
@@ -1310,6 +1420,42 @@
           "ReviewedAt": "2026-12-06T14:02:24Z",
           "Notes": "维护者已核验 2.0.1 官方插件源码提交（4a5368b3d593）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
           "SourceRevision": "4a5368b3d5934c2ab996af755f24841bf87b5bca"
+        }
+      }
+    },
+    {
+      "Id": "preset.feature.token-quota",
+      "Version": "2.0.2",
+      "PackageSha256": "ef815a586c6ca0ae4cf3e1c8e4044fa0740c9eb211bdfd427928cf6cc330714d",
+      "Metadata": {
+        "Name": "Token 配额",
+        "Summary": "限制每日 Token 消耗的宿主记账能力。",
+        "Description": "内置配额守卫维护群聊的日配额与已用额度；不包含独立可下载的计费或支付插件。",
+        "Category": "用量与治理",
+        "Author": "Bot Agent Contributors",
+        "Repository": "https://github.com/ZhaoJun233/bot-agent-plugins",
+        "License": "MIT",
+        "Usage": "在配额配置入口设置上限，宿主按既有记账规则统计。 现已从主仓库迁出为独立官方插件包，可通过「插件中心」按需安装或更新。",
+        "RiskNotice": "统计和限额口径依赖宿主记账实现，不是第三方账单或扣费保证。",
+        "Configuration": "配置每日配额和相关启用状态；市场只显示描述，不读取真实群配额。",
+        "Compatibility": "Plugin API v1（SPI 2.0），目标框架 net10.0，最低宿主版本 2.0.0；声明 2.0.0.0 专项共享契约（BotAgent.Quota.Contracts）需冷启重启生效，支持平滑升级至 2.0.0。",
+        "Changelog": "2.0.2：对齐宿主 Web 控制台 Swiss Transit Dispatch 亮暗双主题与 6 位 hex 色彩/阴影/焦点环令牌，同步空横幅与恢复面板隐态风格。",
+        "Maintenance": "由 Bot Agent 官方团队随插件市场仓库维护",
+        "PermissionNotes": "未声明额外联网或执行权限；特权资源与端口绑定仍受宿主官方白名单校验。",
+        "Tags": [
+          "用量与治理",
+          "官方包"
+        ],
+        "Runtime": "dotnet",
+        "SourceKind": "official",
+        "Review": {
+          "Status": "reviewed",
+          "Version": "2.0.2",
+          "Sha256": "ef815a586c6ca0ae4cf3e1c8e4044fa0740c9eb211bdfd427928cf6cc330714d",
+          "Reviewer": "ZhaoJun233",
+          "ReviewedAt": "2026-12-07T10:25:01Z",
+          "Notes": "维护者已核验 2.0.2 官方插件源码提交（afd971e75ae3）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。",
+          "SourceRevision": "afd971e75ae3efc7d0de259f38f8a98e58ba7024"
         }
       }
     },

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "preset.feature.personal-todo",
+  "version": "2.0.2",
+  "sha256": "022727e37f73419c6f1e145395f2732d920fca9576c694db34bdff4adf809c3e",
+  "sourceRevision": "afd971e75ae3efc7d0de259f38f8a98e58ba7024",
+  "reviewer": "ZhaoJun233",
+  "reviewedAt": "2026-12-07T10:25:01Z",
+  "evidence": [
+    "https://github.com/ZhaoJun233/bot-agent-plugins/commit/afd971e75ae3efc7d0de259f38f8a98e58ba7024",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/releases/tag/preset.feature.personal-todo-2.0.2",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/actions/runs/47799164206"
+  ],
+  "notes": "维护者已核验 2.0.2 官方插件源码提交（afd971e75ae3）、tooling.yml 构建与契约检查、GitHub Release 资产独立下载重检 verify_release.py 一致；已放行纳入官方插件目录，不构成进程沙箱隔离保证。"
+}
