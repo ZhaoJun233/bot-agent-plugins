@@ -928,6 +928,68 @@
               "Title": "个人待办"
             }
           }
+        },
+        {
+          "Version": "2.0.2",
+          "Manifest": {
+            "Id": "preset.feature.personal-todo",
+            "Version": "2.0.2",
+            "EntryAssembly": "BotAgent.Package.PersonalTodo.dll",
+            "EntryType": "BotAgent.Packages.Todo.PersonalTodoPackagePlugin",
+            "Sha256": "022727e37f73419c6f1e145395f2732d920fca9576c694db34bdff4adf809c3e",
+            "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.personal-todo-2.0.2/preset.feature.personal-todo-2.0.2.zip",
+            "ApiVersion": 1,
+            "TargetFramework": "net10.0",
+            "MinimumHostVersion": "2.0.0",
+            "Permissions": [
+              "tools.execute"
+            ],
+            "Dependencies": [],
+            "Settings": [
+              {
+                "Key": "maxTodosPerOwner",
+                "Label": "单人最大待办数量（上限 256）",
+                "Type": "number",
+                "DefaultValue": "256",
+                "Required": false,
+                "NumberConstraints": {
+                  "Minimum": 16,
+                  "Maximum": 256,
+                  "Integer": true
+                }
+              }
+            ],
+            "ToolApiVersion": 1,
+            "Ui": {
+              "ContractVersion": 1,
+              "Entry": "web/index.html",
+              "Assets": [
+                {
+                  "Path": "web/index.html",
+                  "Sha256": "f5e123bc03cdf0133376cd5618a15c88a49bc34fb0f10f7f71d744f496d1c74a",
+                  "ContentType": "text/html; charset=utf-8"
+                },
+                {
+                  "Path": "web/style.css",
+                  "Sha256": "bb97ae07d81fce8f1fbb593784fad843eb5351862a511a0ba8b1858174ffd891",
+                  "ContentType": "text/css; charset=utf-8"
+                },
+                {
+                  "Path": "web/todo-runtime.js",
+                  "Sha256": "fc40482a2f148d4c692e491323b20be25c8f5cabde7c0ceb2c4f8959717a1d72",
+                  "ContentType": "text/javascript; charset=utf-8"
+                }
+              ],
+              "AllowedActions": [
+                "todo.list",
+                "todo.save",
+                "todo.delete",
+                "dialog.close"
+              ],
+              "Kind": "dialog",
+              "Title": "个人待办"
+            }
+          }
         }
       ]
     },
@@ -1458,6 +1520,93 @@
               "Title": "定时与提醒"
             }
           }
+        },
+        {
+          "Version": "2.0.2",
+          "Manifest": {
+            "Id": "preset.feature.scheduler",
+            "Version": "2.0.2",
+            "EntryAssembly": "BotAgent.Package.Scheduler.dll",
+            "EntryType": "BotAgent.Packages.Scheduler.SchedulerPackagePlugin",
+            "Sha256": "96bf1531a3c552cb70e96b056925ef02fcb4140a17cc0ce0cf5abf1ded108f68",
+            "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.scheduler-2.0.2/preset.feature.scheduler-2.0.2.zip",
+            "ApiVersion": 1,
+            "TargetFramework": "net10.0",
+            "MinimumHostVersion": "2.0.0",
+            "Permissions": [
+              "tools.execute"
+            ],
+            "Dependencies": [],
+            "Settings": [
+              {
+                "Key": "maxJobsPerScope",
+                "Label": "单会话最大定时任务数（上限 32）",
+                "Type": "number",
+                "DefaultValue": "32",
+                "Required": false,
+                "NumberConstraints": {
+                  "Minimum": 1,
+                  "Maximum": 32,
+                  "Integer": true
+                }
+              },
+              {
+                "Key": "maxGlobalJobs",
+                "Label": "全局最大活跃定时任务数（上限 256）",
+                "Type": "number",
+                "DefaultValue": "256",
+                "Required": false,
+                "NumberConstraints": {
+                  "Minimum": 8,
+                  "Maximum": 256,
+                  "Integer": true
+                }
+              },
+              {
+                "Key": "minCronIntervalMinutes",
+                "Label": "周期任务最小间隔（分钟，至少 5）",
+                "Type": "number",
+                "DefaultValue": "5",
+                "Required": false,
+                "NumberConstraints": {
+                  "Minimum": 5,
+                  "Maximum": 1440,
+                  "Integer": true
+                }
+              }
+            ],
+            "ToolApiVersion": 1,
+            "Ui": {
+              "ContractVersion": 1,
+              "Entry": "web/index.html",
+              "Assets": [
+                {
+                  "Path": "web/index.html",
+                  "Sha256": "4147407a23ec6529bd7940ee7a4a427172b6ed2874553cf35122c2062298e079",
+                  "ContentType": "text/html; charset=utf-8"
+                },
+                {
+                  "Path": "web/scheduler-runtime.js",
+                  "Sha256": "2e136c916314d211a1038bb2968cad6644ffa01ee4bafc1549e394851ba56c66",
+                  "ContentType": "text/javascript; charset=utf-8"
+                },
+                {
+                  "Path": "web/style.css",
+                  "Sha256": "8da550de3563d798bdd1b341c894e523f93bcbffd476d7f35123a3b698426e21",
+                  "ContentType": "text/css; charset=utf-8"
+                }
+              ],
+              "AllowedActions": [
+                "scheduler.list",
+                "scheduler.save",
+                "scheduler.delete",
+                "scheduler.runs",
+                "dialog.close"
+              ],
+              "Kind": "dialog",
+              "Title": "定时与提醒"
+            }
+          }
         }
       ]
     },
@@ -1657,6 +1806,57 @@
                 {
                   "Path": "web/style.css",
                   "Sha256": "3fb8348625ce9a6150646f58cf5e7acac2b3896645958ac5a55b71c9ea5a3c21",
+                  "ContentType": "text/css; charset=utf-8"
+                }
+              ],
+              "AllowedActions": [
+                "dialog.close"
+              ],
+              "Kind": "dialog",
+              "Title": "表情包协同与安全库"
+            }
+          }
+        },
+        {
+          "Version": "2.0.2",
+          "Manifest": {
+            "Id": "preset.feature.stickers",
+            "Version": "2.0.2",
+            "EntryAssembly": "BotAgent.Package.Stickers.dll",
+            "EntryType": "BotAgent.Packages.Stickers.StickersPackagePlugin",
+            "Sha256": "ede239d2ed3d09d985352fa017c03ce62a342815cd5e98842e0a3f64f7f3acfe",
+            "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.stickers-2.0.2/preset.feature.stickers-2.0.2.zip",
+            "ApiVersion": 1,
+            "TargetFramework": "net10.0",
+            "MinimumHostVersion": "2.0.0",
+            "Permissions": [],
+            "Dependencies": [],
+            "Settings": [],
+            "SharedContracts": [
+              {
+                "Name": "BotAgent.Media.Contracts",
+                "Version": "2.0.0.0",
+                "Sha256": "94e883a4bd405d7e00b5c01350bf542c761ca7f6bf42d86801643f4103b2806f",
+                "Owner": "preset.feature.stickers"
+              }
+            ],
+            "Ui": {
+              "ContractVersion": 1,
+              "Entry": "web/index.html",
+              "Assets": [
+                {
+                  "Path": "web/index.html",
+                  "Sha256": "ebfa7daf3f3ebc45761bd247026463ad4cb1c94d9042be96118b1f3ee084a7b2",
+                  "ContentType": "text/html; charset=utf-8"
+                },
+                {
+                  "Path": "web/stickers-runtime.js",
+                  "Sha256": "8692adc4a03985929cc9aa90f1bf40f6104e1ec4f278bffb0c9aaa3b2b794582",
+                  "ContentType": "text/javascript; charset=utf-8"
+                },
+                {
+                  "Path": "web/style.css",
+                  "Sha256": "8f1a4d7441c7753758ee832d7bb0686aee438abead5769f1b7ec98106eecfe55",
                   "ContentType": "text/css; charset=utf-8"
                 }
               ],
@@ -1937,6 +2137,77 @@
                 {
                   "Path": "web/style.css",
                   "Sha256": "049c6b0bbbd0b274b7905333378195f75061232587b0cda336e257e589d33f15",
+                  "ContentType": "text/css; charset=utf-8"
+                },
+                {
+                  "Path": "web/token-quota-runtime.js",
+                  "Sha256": "f2eeea1616b109ae5974b6d39c0c047b2728583ac30660ccc3fdbc80c0f82b02",
+                  "ContentType": "text/javascript; charset=utf-8"
+                }
+              ],
+              "AllowedActions": [
+                "quotas.list",
+                "quotas.save",
+                "quotas.find",
+                "operations.list",
+                "dialog.close"
+              ],
+              "Kind": "dialog",
+              "Title": "Token 配额"
+            }
+          }
+        },
+        {
+          "Version": "2.0.2",
+          "Manifest": {
+            "Id": "preset.feature.token-quota",
+            "Version": "2.0.2",
+            "EntryAssembly": "BotAgent.Package.TokenQuota.dll",
+            "EntryType": "BotAgent.Packages.TokenQuota.QuotaPlugin",
+            "Sha256": "ef815a586c6ca0ae4cf3e1c8e4044fa0740c9eb211bdfd427928cf6cc330714d",
+            "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.token-quota-2.0.2/preset.feature.token-quota-2.0.2.zip",
+            "ApiVersion": 1,
+            "TargetFramework": "net10.0",
+            "MinimumHostVersion": "2.0.0",
+            "Permissions": [],
+            "Dependencies": [],
+            "Settings": [],
+            "SharedContracts": [
+              {
+                "Name": "BotAgent.Quota.Contracts",
+                "Version": "2.0.0.0",
+                "Sha256": "dac85c93ac5073a096095c4039b2840082783a026199f5d1629cff22b9bd0426",
+                "Owner": "preset.feature.token-quota"
+              }
+            ],
+            "Data": {
+              "Tables": [
+                "tenant_quotas"
+              ],
+              "StatePrefixes": [
+                "quota:revision:",
+                "quota:receipts:"
+              ],
+              "Usage": true,
+              "Audit": true,
+              "Receipt": {
+                "Contract": "quota.management",
+                "Version": "1"
+              }
+            },
+            "Control": true,
+            "Ui": {
+              "ContractVersion": 1,
+              "Entry": "web/index.html",
+              "Assets": [
+                {
+                  "Path": "web/index.html",
+                  "Sha256": "dc695a6cbecdf6ca872509fddcf93d6af458f734f39c5c136f39c702c3935bab",
+                  "ContentType": "text/html; charset=utf-8"
+                },
+                {
+                  "Path": "web/style.css",
+                  "Sha256": "3b26651ab299007a00000f21224ee9ec7a19159d58c6cf31f8c79796e738e772",
                   "ContentType": "text/css; charset=utf-8"
                 },
                 {

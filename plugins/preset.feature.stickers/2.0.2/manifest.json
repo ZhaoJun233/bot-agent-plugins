@@ -1,0 +1,48 @@
+{
+  "Id": "preset.feature.stickers",
+  "Version": "2.0.2",
+  "EntryAssembly": "BotAgent.Package.Stickers.dll",
+  "EntryType": "BotAgent.Packages.Stickers.StickersPackagePlugin",
+  "Sha256": "ede239d2ed3d09d985352fa017c03ce62a342815cd5e98842e0a3f64f7f3acfe",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.stickers-2.0.2/preset.feature.stickers-2.0.2.zip",
+  "ApiVersion": 1,
+  "TargetFramework": "net10.0",
+  "MinimumHostVersion": "2.0.0",
+  "Permissions": [],
+  "Dependencies": [],
+  "Settings": [],
+  "SharedContracts": [
+    {
+      "Name": "BotAgent.Media.Contracts",
+      "Version": "2.0.0.0",
+      "Sha256": "94e883a4bd405d7e00b5c01350bf542c761ca7f6bf42d86801643f4103b2806f",
+      "Owner": "preset.feature.stickers"
+    }
+  ],
+  "Ui": {
+    "ContractVersion": 1,
+    "Entry": "web/index.html",
+    "Assets": [
+      {
+        "Path": "web/index.html",
+        "Sha256": "ebfa7daf3f3ebc45761bd247026463ad4cb1c94d9042be96118b1f3ee084a7b2",
+        "ContentType": "text/html; charset=utf-8"
+      },
+      {
+        "Path": "web/stickers-runtime.js",
+        "Sha256": "8692adc4a03985929cc9aa90f1bf40f6104e1ec4f278bffb0c9aaa3b2b794582",
+        "ContentType": "text/javascript; charset=utf-8"
+      },
+      {
+        "Path": "web/style.css",
+        "Sha256": "8f1a4d7441c7753758ee832d7bb0686aee438abead5769f1b7ec98106eecfe55",
+        "ContentType": "text/css; charset=utf-8"
+      }
+    ],
+    "AllowedActions": [
+      "dialog.close"
+    ],
+    "Kind": "dialog",
+    "Title": "表情包协同与安全库"
+  }
+}
