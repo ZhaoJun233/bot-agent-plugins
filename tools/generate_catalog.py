@@ -119,7 +119,7 @@ def current_managed_versions(manifests):
             del current[plugin_id]
 
 
-def generate(root):
+def generate(root, *, release_index=False):
     """Return a complete output mapping. Validate everything before any writes."""
     root = Path(root)
     records = submissions(root)
@@ -197,15 +197,19 @@ def generate(root):
                     "presentation.json": presentation, "governance.json": governance,
                     "python-repository.json": python_repository,
                     "python-presentation.json": python_presentation})
+    if release_index or (root / "catalog/index.json").is_file():
+        outputs["catalog/index.json"] = {"SchemaVersion": 1, "Releases": [
+            {key: available[pin][key] for key in ("Id", "Version", "ApiVersion", "DownloadUrl", "Sha256")}
+            for pin in sorted(available)]}
     serialized = {path: serialize(value) for path, value in outputs.items()}
     if any(len(text.encode("utf-8")) > MAX_BYTES for text in serialized.values()):
         raise ValueError("Generated document exceeds 2 MiB")
     return serialized
 
 
-def synchronize(root, check=False):
+def synchronize(root, check=False, *, release_index=False):
     root = Path(root)
-    outputs = generate(root)
+    outputs = generate(root, release_index=release_index)
     expected = set(outputs)
     existing_manifests = {p.relative_to(root).as_posix() for prefix in ("plugins", "python-plugins")
                           for p in (root / prefix).glob("*/*/manifest.json")}
@@ -236,8 +240,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--check", action="store_true", help="Read-only: fail on generated drift")
+    parser.add_argument("--release-index", action="store_true", help="Create the cross-runtime verified release inventory")
     args = parser.parse_args()
-    count = synchronize(args.root, args.check)
+    count = synchronize(args.root, args.check, release_index=args.release_index)
     print(f"Catalog OK: {count} generated documents; no downloads, builds or plugin execution")
 
 

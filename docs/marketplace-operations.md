@@ -38,6 +38,8 @@ python tools/marketplace_gate.py premerge --repository OWNER/REPO --pr NUMBER --
 4. 添加 canonical submission、维护者 review 和生成目录，形成候选 C；`sourceRevision` 指向 S，不指向包含其自身证据的 C。review 绑定 ID、版本、源提交和 ZIP 哈希。C 的审核和 gate 另行记录。
 5. 下载验证和 C 的候选检查通过后才合并目录。生成器会直接广告所有未被 withdrawn/revoked 的投稿，没有 pending 发布状态。
 
+正式发行经独立下载验证后，用 `python tools/generate_catalog.py --release-index` 首次生成 `catalog/index.json`。它列出两个运行时的可安装固定版本、下载 URL 与 ZIP SHA-256，不替代仅限 .NET 的根 `index.json`。后续普通生成和 `--check` 均同步该清单。已下架版本通过既有治理记录从活动目录移除，原投稿、审核和归档清单保持不变。
+
 Hello 1.0.0 的既有资产保持原样；Hello 1.0.1 与 Python 示例（`community.example.python-echo` 1.0.0/1.0.1）均已完成发布与审核并收录于各自目录。跨仓库规则以合成契约测试与 `OfficialPlugins.TestKitTests` 验证，不宣称已经完成真实外部作者演练。
 
 ## 治理刷新和失败处理

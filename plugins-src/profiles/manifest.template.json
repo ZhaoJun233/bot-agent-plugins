@@ -1,13 +1,13 @@
 {
   "Id": "preset.feature.profiles",
-  "Version": "2.0.0",
+  "Version": "0.1.0",
   "EntryAssembly": "BotAgent.Package.Profiles.dll",
   "EntryType": "BotAgent.Packages.Profiles.ProfilesPackagePlugin",
   "Sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.profiles-2.0.0/preset.feature.profiles-2.0.0.zip",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/preset.feature.profiles-0.1.0/preset.feature.profiles-0.1.0.zip",
   "ApiVersion": 1,
   "TargetFramework": "net10.0",
-  "MinimumHostVersion": "2.0.0",
+  "MinimumHostVersion": "0.1.0",
   "Permissions": [],
   "Dependencies": [],
   "Settings": [

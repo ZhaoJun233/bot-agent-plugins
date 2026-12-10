@@ -5,6 +5,7 @@ import datetime
 import json
 from marketplace_gate import classify_paths, verify_premerge
 from marketplace_github import GitHub, verify_pull_request
+from validate import ROOT
 
 
 class FakeGitHub:
@@ -26,6 +27,19 @@ class FakeGitHub:
 
 
 class GateTests(unittest.TestCase):
+    def test_native_lane_runs_without_executing_data_candidate_code(self):
+        for filename, lane, head, base, repository in (
+            ("validate.yml", "needs.data-and-routing.outputs.lane", "github.event.pull_request.head.sha",
+             "github.event.pull_request.base.sha", "github.event.pull_request.head.repo.full_name"),
+            ("maintainer-review.yml", "needs.prepare.outputs.lane", "inputs.candidate_sha",
+             "inputs.base_sha", "needs.prepare.outputs.head_repository"),
+        ):
+            text = (ROOT / ".github/workflows" / filename).read_text(encoding="utf-8")
+            self.assertIn(f"{lane} == 'tooling' && {head} || {base}", text)
+            self.assertIn(f"{lane} == 'tooling' && {repository} || github.repository", text)
+            self.assertNotIn(f"if: {lane} == 'tooling'", text)
+        self.assertIn("needs.prepare.result == 'success' && needs.tooling.result == 'success'", text)
+
     def test_contributor_and_maintainer_have_distinct_lanes(self):
         self.assertEqual("contributor", classify_paths({"submissions/example.plugin/1.0.0.json", "repository.json"}))
         self.assertEqual("maintainer", classify_paths({"reviews/example.plugin/1.0.0.json", "presentation.json"}))

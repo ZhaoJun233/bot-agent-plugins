@@ -61,6 +61,11 @@ jobs:
       - run: dotnet build templates/PluginTemplate/PluginTemplate.csproj -c Release -p:BotAgentCorePath="$GITHUB_WORKSPACE/candidate/sdk/BotAgent.PluginApi/bin/Release/net8.0/BotAgent.Core.dll"
       - run: dotnet build OfficialPlugins.slnx -c Release
       - run: python tools/build_official_releases.py --output artifacts/official-releases
+      - name: Build and package the current release examples
+        run: |
+          dotnet build examples/HelloPlugin-0.1.0/HelloPlugin.csproj -c Release
+          python tools/package.py --input examples/HelloPlugin-0.1.0/bin/Release/net8.0 --manifest examples/HelloPlugin-0.1.0/plugin.json --output artifacts/example-releases/community.example.hello
+          python tools/package.py --input examples/PythonEcho --manifest examples/PythonEcho-0.1.0.manifest.json --sdk artifacts/host-current/src/BotAgent.Mcp/PythonWorkerSdk/botagent_worker.py --output artifacts/example-releases/community.example.python-echo
       - run: python tools/package.py --input examples/HelloPlugin/bin/Release/net8.0 --manifest submissions/community.example.hello/1.0.0.json --output artifacts/release --check-catalog
       - name: Prepare the new version packaging input
         run: |
@@ -94,7 +99,7 @@ jobs:
               package(Path('examples/PythonEcho-' + version), Path('artifacts/python-echo-' + version + '-release'), manifest, sdk=sdk)
           PY
       - name: Real Python version, configuration and lifecycle protocol
-        run: python tests/PythonExampleProbe/probe.py --sdk artifacts/host-current/src/BotAgent.Mcp/PythonWorkerSdk/botagent_worker.py artifacts/python-echo-1.0.0-release artifacts/python-echo-1.0.1-release
+        run: python tests/PythonExampleProbe/probe.py --sdk artifacts/host-current/src/BotAgent.Mcp/PythonWorkerSdk/botagent_worker.py --current artifacts/example-releases/community.example.python-echo artifacts/python-echo-1.0.0-release artifacts/python-echo-1.0.1-release
       - name: Docker Python 3.11 protocol acceptance on Linux
         run: |
           docker pull python:3.11-slim-bookworm
@@ -103,6 +108,7 @@ jobs:
             --mount "type=bind,source=$PWD,target=/candidate,readonly" --workdir /candidate \
             python:3.11-slim-bookworm python -B tests/PythonExampleProbe/probe.py \
             --sdk artifacts/host-current/src/BotAgent.Mcp/PythonWorkerSdk/botagent_worker.py \
+            --current artifacts/example-releases/community.example.python-echo \
             artifacts/python-echo-1.0.0-release artifacts/python-echo-1.0.1-release
       - run: python tools/generate_catalog.py --check
       - run: python -m unittest discover -s tools -p 'test_*.py'
@@ -117,6 +123,10 @@ jobs:
         run: dotnet tests/ContractProbe/bin/Release/net10.0/ContractProbe.dll artifacts/host-current/src/BotAgent.Core/bin/Release/net10.0/BotAgent.Core.dll examples/HelloPlugin/bin/Release/net8.0/HelloPlugin.dll
       - name: New version against actual net10 Core
         run: dotnet tests/ContractProbe/bin/Release/net10.0/ContractProbe.dll artifacts/host-current/src/BotAgent.Core/bin/Release/net10.0/BotAgent.Core.dll examples/HelloPlugin-1.0.1/bin/Release/net8.0/HelloPlugin.dll Marketplace.Examples.HelloPlugin community.example.hello 1.0.1
+      - name: Current Hello release against both host contracts
+        run: |
+          dotnet tests/ContractProbe/bin/Release/net8.0/ContractProbe.dll artifacts/host-reference/src/BotAgent.Core/bin/Release/net8.0/BotAgent.Core.dll examples/HelloPlugin-0.1.0/bin/Release/net8.0/HelloPlugin.dll Marketplace.Examples.HelloPlugin community.example.hello 0.1.0
+          dotnet tests/ContractProbe/bin/Release/net10.0/ContractProbe.dll artifacts/host-current/src/BotAgent.Core/bin/Release/net10.0/BotAgent.Core.dll examples/HelloPlugin-0.1.0/bin/Release/net8.0/HelloPlugin.dll Marketplace.Examples.HelloPlugin community.example.hello 0.1.0
       - name: Official feature plugins contract probe against actual net10 Core
         run: |
           python - <<'PY'
@@ -156,6 +166,11 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run typecheck
           npm run build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-current-examples
+          path: candidate/artifacts/example-releases/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verified-example-release

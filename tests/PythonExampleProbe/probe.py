@@ -19,7 +19,9 @@ def probe(release, sdk):
     manifest = json.loads((release / "manifest.json").read_bytes())
     version = manifest["Version"]
     require(manifest["Id"] == "community.example.python-echo" and manifest["ApiVersion"] == 2, "example identity")
-    require(manifest["MinimumHostVersion"] == "1.4.0", "reviewed host compatibility baseline")
+    reviewed_minimum = {"0.1.0": "0.1.0", "1.0.0": "1.4.0", "1.0.1": "1.4.0"}
+    require(version in reviewed_minimum and manifest["MinimumHostVersion"] == reviewed_minimum[version],
+            "reviewed host compatibility baseline")
     require(manifest["Permissions"] == [] and manifest["Dependencies"] == [], "empty authority declarations")
     archive = release / (manifest["Id"] + "-" + version + ".zip")
     require(hashlib.sha256(archive.read_bytes()).hexdigest() == manifest["Sha256"], "exact ZIP pin")
@@ -70,12 +72,18 @@ def probe(release, sdk):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", type=Path, required=True)
+    parser.add_argument("--current", type=Path, help="Also exercise the 0.1.0 release, retaining both historical probes")
     parser.add_argument("releases", nargs=2, type=Path)
     arguments = parser.parse_args()
     results = [probe(release, arguments.sdk) for release in arguments.releases]
     require({row[0] for row in results} == {"1.0.0", "1.0.1"}, "both real versions")
     require(len({row[1] for row in results}) == 2 and len({row[2] for row in results}) == 2, "distinct ZIP and worker bytes")
-    print(json.dumps({"versions": sorted(row[0] for row in results), "protocol_cases": 16,
+    if arguments.current:
+        current = probe(arguments.current, arguments.sdk)
+        require(current[0] == "0.1.0", "current release identity")
+        results.append(current)
+        require(len({row[1] for row in results}) == 3 and len({row[2] for row in results}) == 3, "distinct current release")
+    print(json.dumps({"versions": sorted(row[0] for row in results), "protocol_cases": 8 * len(results),
                       "canonical_sdk": True, "distinct_worker_bytes": True, "native_exit": 0}))
 
 
