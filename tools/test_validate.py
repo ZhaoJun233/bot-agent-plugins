@@ -119,8 +119,8 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(plugin=folder):
                 pdir = ROOT / "plugins-src" / folder
                 manifest = load_json(pdir / "manifest.template.json")
-                self.assertEqual("2.0.2", manifest["Version"])
-                expected_suffix = f"{manifest['Id']}-2.0.2/{manifest['Id']}-2.0.2.zip"
+                self.assertEqual("0.1.0", manifest["Version"])
+                expected_suffix = f"{manifest['Id']}-0.1.0/{manifest['Id']}-0.1.0.zip"
                 self.assertTrue(manifest["DownloadUrl"].endswith(expected_suffix))
                 assets = {a["Path"]: a["ContentType"] for a in manifest["Ui"]["Assets"]}
                 self.assertEqual("text/html; charset=utf-8", assets.get("web/index.html"))

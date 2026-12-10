@@ -72,16 +72,15 @@ jobs:
         run: python tools/marketplace_gate.py validate --base . --candidate ../candidate
   tooling:
     needs: prepare
-    if: needs.prepare.outputs.lane == 'tooling'
     permissions:
       contents: read
     uses: ./.github/workflows/tooling.yml
     with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      candidate_repository: ${{ needs.prepare.outputs.head_repository }}
+      candidate_sha: ${{ needs.prepare.outputs.lane == 'tooling' && inputs.candidate_sha || inputs.base_sha }}
+      candidate_repository: ${{ needs.prepare.outputs.lane == 'tooling' && needs.prepare.outputs.head_repository || github.repository }}
   approve-candidate:
     needs: [prepare, tooling]
-    if: always() && needs.prepare.result == 'success' && (needs.prepare.outputs.lane != 'tooling' || needs.tooling.result == 'success')
+    if: needs.prepare.result == 'success' && needs.tooling.result == 'success'
     # Single-maintainer configuration: required reviewer is the owner, with
     # self-review allowed. No bot calls approval or merge APIs.
     environment: marketplace-review

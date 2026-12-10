@@ -1,0 +1,14 @@
+{
+  "Id": "community.example.hello",
+  "Version": "0.1.0",
+  "EntryAssembly": "HelloPlugin.dll",
+  "EntryType": "Marketplace.Examples.HelloPlugin",
+  "Sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/community.example.hello-0.1.0/community.example.hello-0.1.0.zip",
+  "ApiVersion": 1,
+  "TargetFramework": "net8.0",
+  "MinimumHostVersion": "0.1.0",
+  "Permissions": [],
+  "Dependencies": [],
+  "Settings": []
+}

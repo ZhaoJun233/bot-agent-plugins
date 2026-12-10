@@ -14,7 +14,8 @@ from validate_python import SDK_FILENAME, validate_python_manifest, validate_pyt
 def package_python(source, output, manifest, *, sdk):
     source, output = Path(source), Path(output)
     manifest = dict(manifest)
-    validate_python_manifest(manifest)
+    if manifest.get("Sha256") != "0" * 64:
+        validate_python_manifest(manifest)
     if sdk is None:
         raise ValueError("Python packaging requires explicit canonical host --sdk path")
     sdk = Path(sdk)
@@ -60,6 +61,7 @@ def package_python(source, output, manifest, *, sdk):
             bundle.writestr(info, path.read_bytes())
     blob = payload.getvalue()
     manifest["Sha256"] = hashlib.sha256(blob).hexdigest()
+    validate_python_manifest(manifest)
     output.mkdir(parents=True, exist_ok=True)
     archive = output / (manifest["Id"] + "-" + manifest["Version"] + ".zip")
     if archive.exists() and archive.read_bytes() != blob:

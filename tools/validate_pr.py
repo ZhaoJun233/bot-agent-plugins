@@ -9,7 +9,7 @@ from generate_catalog import MAX_BYTES, document, generate, submissions
 from validate import ROOT
 from validate_governance import validate_governance
 
-GENERATED = {"index.json", "repository.json", "presentation.json",
+GENERATED = {"index.json", "catalog/index.json", "repository.json", "presentation.json",
              "python-repository.json", "python-presentation.json"}
 SUBMISSION = re.compile(r"submissions/[a-z][a-z0-9.-]{0,79}/[0-9A-Za-z.-]{1,80}\.json")
 ARCHIVE = re.compile(r"(?:plugins|python-plugins)/[a-z][a-z0-9.-]{0,79}/[0-9A-Za-z.-]{1,80}/manifest\.json")
@@ -56,6 +56,8 @@ def validate_candidate(base, candidate, lane="contributor"):
     base, candidate = Path(base), Path(candidate)
     before, after = tree(base), tree(candidate)
     changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+    if "catalog/index.json" in before and "catalog/index.json" not in after:
+        raise ValueError("Published cross-runtime release index cannot disappear")
     for path in changed:
         allowed = path in GENERATED or SUBMISSION.fullmatch(path) or ARCHIVE.fullmatch(path)
         if lane == "maintainer":

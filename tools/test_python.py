@@ -38,7 +38,8 @@ class PythonTests(unittest.TestCase):
 
     def catalog(self):
         root = self.root / "catalog"
-        shutil.copytree(ROOT / "catalog", root / "catalog")
+        (root / "catalog").mkdir(parents=True)
+        shutil.copy2(ROOT / "catalog/builtins.json", root / "catalog/builtins.json")
         (root / "governance").mkdir()
         (root / "governance/ledger.json").write_text(json.dumps({"schemaVersion": 1,
             "generatedAt": "2026-11-06T00:00:00Z", "entries": []}), encoding="utf-8")
@@ -137,6 +138,22 @@ class PythonTests(unittest.TestCase):
         record["metadata"]["Runtime"] = "dotnet"
         (root / SUBMISSION).write_text(json.dumps(record), encoding="utf-8")
         with self.assertRaises(ERRORS): generate(root)
+
+    def test_cross_runtime_inventory_keeps_managed_and_python_feeds_separate(self):
+        root = self.catalog()
+        docs = generate(root, release_index=True)
+        records = json.loads(docs["catalog/index.json"])["Releases"]
+        self.assertEqual({1, 2}, {record["ApiVersion"] for record in records})
+        self.assertTrue(any(record["Id"] == ID and record["Sha256"] == self.manifest["Sha256"] for record in records))
+        self.assertNotIn(ID, docs["index.json"])
+
+    def test_python_packaging_resolves_input_hash_without_accepting_a_placeholder_release(self):
+        template = dict(self.manifest, Sha256="0" * 64)
+        with self.assertRaisesRegex(ValueError, "Placeholder hash"):
+            validate_python_manifest(template)
+        archive, manifest = package(self.source, self.root / "fixed", template, sdk=self.sdk)
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), manifest["Sha256"])
+        self.assertEqual("0" * 64, template["Sha256"])
 
     def test_contributor_data_path_and_immutability(self):
         base = self.catalog()

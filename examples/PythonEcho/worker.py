@@ -1,6 +1,7 @@
 """Synthetic stdlib-only marketplace example; run only after trusted review."""
 from botagent_worker import Plugin
 
+VERSION = "0.1.0"
 plugin = Plugin()
 
 @plugin.tool(
@@ -12,9 +13,9 @@ plugin = Plugin()
 )
 def echo(arguments, context):
     text = arguments.get("text")
-    if not isinstance(text, str) or len(text) > 200:
-        raise ValueError("Expected bounded text")
-    return {"text": text, "prefix": context.configuration.get("prefix", "synthetic")}
+    if set(arguments) != {"text"} or not isinstance(text, str) or len(text) > 200:
+        raise ValueError("Expected bounded text only")
+    return {"text": text, "prefix": context.configuration.get("prefix", "synthetic"), "version": VERSION}
 
 @plugin.on_load
 def load(context):

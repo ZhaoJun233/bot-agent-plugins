@@ -13,8 +13,8 @@
 
 | 板块 | 当前内容与说明 |
 | :--- | :--- |
-| **13 个官方 `preset.feature.*` 插件源码** | 位于 [`plugins-src/`](plugins-src/)（`digest`、`documents`、`knowledge`、`music`、`personal-todo`、`poke`、`profiles`、`scheduler`、`stickers`、`token-quota`、`vibes`、`voice`、`websearch`），由 [`OfficialPlugins.slnx`](OfficialPlugins.slnx) 统一构建：<br/>• `main` 目录当前提供 `1.1.1` / `1.1.2`（配合 `v1.5.x` 宿主）；<br/>• `dev` 分支已升级至 **.NET 10 + SPI `2.0.0`**（4 个契约工程位于 [`sdk/contracts/`](sdk/contracts/)），并接入 [`OfficialPlugins.TestKitTests`](tests/OfficialPlugins.TestKitTests/Program.cs)（13/13 插件 / 58 项校验）与 `tools/build_official_releases.py`。 |
-| **正式目录与社区 Feed** | • **`.NET` 技术索引**：[`index.json`](index.json) 与 [`repository.json`](repository.json) 当前收录 **14 个已发布插件**（13 个官方功能插件 + `community.example.hello`）；<br/>• **Python Worker Feed**：[`python-repository.json`](python-repository.json) 与 [`python-presentation.json`](python-presentation.json) 已收录 `community.example.python-echo`（`1.0.0`、`1.0.1`）；<br/>• **展示、审核与治理**：[`presentation.json`](presentation.json) 提供中文展示与兼容性元数据；[`reviews/`](reviews/) 存放版本绑定审核记录；[`catalog/builtins.json`](catalog/builtins.json) 为空（原内置能力已全部迁出至官方市场）；[`governance.json`](governance.json) 发布 `deprecated` / `withdrawn` / `revoked` 治理状态。 |
+| **13 个官方 `preset.feature.*` 插件源码** | [`plugins-src/`](plugins-src/) 的发行版本和最低宿主版本均为 `0.1.0`。使用 [`OfficialPlugins.slnx`](OfficialPlugins.slnx) 构建，保留 .NET 10 与 [SPI `2.0.0`](sdk/contracts/)，并用 [`OfficialPlugins.TestKitTests`](tests/OfficialPlugins.TestKitTests/Program.cs) 验证运行时契约。 |
+| **正式目录与社区 Feed** | [.NET 目录](repository.json) 与 [Python 目录](python-repository.json) 仅公告通过发行核验的包，不以源码版本代替发行证据。[Hello](examples/HelloPlugin-0.1.0/plugin.json) 与 [Python Echo](examples/PythonEcho-0.1.0.manifest.json) 提供 `0.1.0` 打包输入；历史示例仍用于兼容性回归。[展示](presentation.json)、[审核记录](reviews/)与[治理状态](governance.json)独立于源码与归档。 |
 
 ---
 

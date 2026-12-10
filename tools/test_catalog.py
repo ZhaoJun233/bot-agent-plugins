@@ -22,7 +22,8 @@ class CatalogTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name) / "base"
         self.candidate = Path(self.temp.name) / "candidate"
-        shutil.copytree(ROOT / "catalog", self.base / "catalog")
+        (self.base / "catalog").mkdir(parents=True)
+        shutil.copy2(ROOT / "catalog/builtins.json", self.base / "catalog/builtins.json")
         # Transition cases share a fixed synthetic clock, independent of the
         # operational ledger refresh and additional published example versions.
         self.put("governance/ledger.json", {"schemaVersion": 1,
@@ -61,6 +62,21 @@ class CatalogTests(unittest.TestCase):
             synchronize(self.candidate, check=True)
         with self.assertRaisesRegex(ValueError, "drift"):
             validate_candidate(self.base, self.candidate)
+
+    def test_release_inventory_excludes_withdrawals_and_cannot_disappear(self):
+        synchronize(self.base, release_index=True)
+        synchronize(self.candidate, release_index=True)
+        index_path = self.candidate / "catalog/index.json"
+        entry, = document(index_path)["Releases"]
+        self.assertEqual({key: self.record["manifest"][key] for key in (
+            "Id", "Version", "ApiVersion", "DownloadUrl", "Sha256")}, entry)
+        self.put("governance/ledger.json", self.feed("withdrawn"))
+        synchronize(self.candidate)
+        self.assertEqual([], document(index_path)["Releases"])
+        validate_candidate(self.base, self.candidate, "maintainer")
+        index_path.unlink()
+        with self.assertRaisesRegex(ValueError, "release index cannot disappear"):
+            validate_candidate(self.base, self.candidate, "maintainer")
 
     def test_contributor_metadata_update_allowed(self):
         self.record["metadata"]["Summary"] = "合成测试：更新后的摘要"

@@ -40,10 +40,10 @@ jobs:
         run: python tools/marketplace_gate.py validate --base . --candidate ../candidate
   tooling:
     needs: data-and-routing
-    if: needs.data-and-routing.outputs.lane == 'tooling'
     permissions:
       contents: read
     uses: ./.github/workflows/tooling.yml
     with:
-      candidate_sha: ${{ github.event.pull_request.head.sha }}
-      candidate_repository: ${{ github.event.pull_request.head.repo.full_name }}
+      # Data-only proposals never execute candidate code; native checks exercise the trusted baseline.
+      candidate_sha: ${{ needs.data-and-routing.outputs.lane == 'tooling' && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
+      candidate_repository: ${{ needs.data-and-routing.outputs.lane == 'tooling' && github.event.pull_request.head.repo.full_name || github.repository }}
