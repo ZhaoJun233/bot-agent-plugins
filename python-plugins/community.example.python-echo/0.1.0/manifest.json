@@ -1,0 +1,29 @@
+{
+  "Id": "community.example.python-echo",
+  "Version": "0.1.0",
+  "ApiVersion": 2,
+  "MinimumHostVersion": "0.1.0",
+  "Permissions": [],
+  "Dependencies": [],
+  "Settings": [
+    {
+      "Key": "prefix",
+      "Label": "Synthetic prefix",
+      "Type": "string",
+      "Required": false,
+      "DefaultValue": "synthetic"
+    }
+  ],
+  "Sha256": "23c5bdb2c3e75ec68935e673e28f2e16e90b7269e439c550fe46730ca4316c61",
+  "DownloadUrl": "https://github.com/ZhaoJun233/bot-agent-plugins/releases/download/community.example.python-echo-0.1.0/community.example.python-echo-0.1.0.zip",
+  "Runtime": {
+    "Kind": "python",
+    "ProtocolVersion": 1,
+    "EntryPoint": "worker.py",
+    "MinimumPythonVersion": "3.11",
+    "DependencyMode": "stdlib-only",
+    "Tools": [
+      "echo"
+    ]
+  }
+}

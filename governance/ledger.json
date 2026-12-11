@@ -1,5 +1,422 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T09:24:19Z",
-  "entries": []
+  "generatedAt": "2026-12-11T05:00:25Z",
+  "entries": [
+    {
+      "id": "community.example.hello",
+      "version": "1.0.0",
+      "sha256": "01dccbf848c9c9fbd5797e47a86339b79a4963eb585fc8157ff74768145c50cb",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "community.example.hello",
+      "version": "1.0.1",
+      "sha256": "eb60d54ce7a0d889992ff623885bb7ed7429a2232dfd403b91821eddf18e6214",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "community.example.python-echo",
+      "version": "1.0.0",
+      "sha256": "131d986dd5402d3d264dc4f9395f716e0465cbb357377efb38a7c3a63ec589ac",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "community.example.python-echo",
+      "version": "1.0.1",
+      "sha256": "4fee116a8bb6c6ccc3a380165ce56f96a954d7c0a20414d8bfd702b817e22e86",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.digest",
+      "version": "1.1.0",
+      "sha256": "d4913e05a827234c510dcee005338ec142daa103cace9786d696625fb77005d6",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.digest",
+      "version": "1.1.1",
+      "sha256": "3da457bd58a45f19e7afdfefa6241e36a6b3976581ce6d68f41d40fa57c1bd07",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.digest",
+      "version": "2.0.0",
+      "sha256": "1dc9902ce3f14e9e4b9666d655a83fa87b29a9eea760e17a960646dd096ed309",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.documents",
+      "version": "1.1.0",
+      "sha256": "45f3415be7abf3391ea377313d91affc2a5dab248539aa501926b5e716138fff",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.documents",
+      "version": "1.1.1",
+      "sha256": "6712f9062c6dadbc8457f625133d96922eb3cba09987c44cd938f6ae85a8fc31",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.documents",
+      "version": "2.0.0",
+      "sha256": "4681f0bcf31b4618a684a4da1ba9366d5b2d46528660da340d4a6cb92e26a292",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.knowledge",
+      "version": "1.1.0",
+      "sha256": "3e475559b5320dbdf361e73944dc2004fe6f0ea7303fe770562f9b4f4bdd5e70",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.knowledge",
+      "version": "1.1.1",
+      "sha256": "ae7664ea81d4cc0eeb9eb4009fe26b5203942e9706c0fa297855881311894017",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.knowledge",
+      "version": "2.0.0",
+      "sha256": "710b8a8c9daa0a6eee1d9e1982ec91cf7d862177e021d767e7ff5aa2cae1681d",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.music",
+      "version": "1.1.0",
+      "sha256": "54a3d91f789f741cf0c79245a5ce5f9372ba1a3b319180a3ac6418b008e8e51b",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.music",
+      "version": "1.1.1",
+      "sha256": "bc684dc0f500e87c3a619f9dc74871d18e620e2cf9081be9c783d86b84d25a17",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.music",
+      "version": "2.0.0",
+      "sha256": "317e59339e5e392b08257db1f9447dd4655447e12b3331a97d63d4212d89683a",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.personal-todo",
+      "version": "1.1.0",
+      "sha256": "a268c321a9762cdb9229ec439094ff32981ada0fa6130e2158500dcf7852c798",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.personal-todo",
+      "version": "1.1.1",
+      "sha256": "00c7cf15209ff07800e14e0d018652f172eddc856bfd5558c9441157672573d3",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.personal-todo",
+      "version": "2.0.0",
+      "sha256": "7d4c527624b5781de57f607223acbeb3e760b8d1d0b8365cf8cbfe83dae99cd7",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.personal-todo",
+      "version": "2.0.1",
+      "sha256": "68bd683272382693cf7907dbdf9b3cfac1847fe98435d5d9c5194142740b4472",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.personal-todo",
+      "version": "2.0.2",
+      "sha256": "022727e37f73419c6f1e145395f2732d920fca9576c694db34bdff4adf809c3e",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.poke",
+      "version": "1.1.0",
+      "sha256": "fe2e4e87dcb8c33db8ce92b60eb9b65bc96980c74420b960e69e75449caf291e",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.poke",
+      "version": "1.1.1",
+      "sha256": "10e474814cdd83d0335587f36b617db1442b8d844042a1df64f10eb1eea467cd",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.poke",
+      "version": "2.0.0",
+      "sha256": "f6e3cff5eb47d2ef93990eca96e58e3c43f292b906b76b62faf4cbbac074aea4",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.profiles",
+      "version": "1.1.0",
+      "sha256": "3dbaacfe04b2990885afe88f0d01f052388c7c43ff763052b2bb1338dc243480",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.profiles",
+      "version": "1.1.1",
+      "sha256": "a03595e76e8f30cd712376a5b0bfd76eb069af63266777be70c01766b93d2284",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.profiles",
+      "version": "2.0.0",
+      "sha256": "a0a183d060821f95370da02bb5b098c670c2a0adbcd540932c24726bb678e9f9",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.scheduler",
+      "version": "1.1.0",
+      "sha256": "da2e12560603d51723d437e63dd4f6c01747055dd477c6e7069884909cbfb51c",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.scheduler",
+      "version": "1.1.1",
+      "sha256": "e1d78980f2b7aa4d57e0300ef6ccdc983f79a7d1598ca05a17c9f9a907301444",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.scheduler",
+      "version": "2.0.0",
+      "sha256": "6549abd247ebcc8feccede78019c519ef985b63c6e031ebc703827f787520f96",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.scheduler",
+      "version": "2.0.1",
+      "sha256": "9dbffbf14fd7def4fca7de3946c365404239d1df95e4d63d4b4ac2fb900ffb69",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.scheduler",
+      "version": "2.0.2",
+      "sha256": "96bf1531a3c552cb70e96b056925ef02fcb4140a17cc0ce0cf5abf1ded108f68",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.stickers",
+      "version": "1.1.0",
+      "sha256": "5baf1b0e50905b2c5e16c64a6369ac8d2e4bb7afe6a55247174c7ebd4dec59bb",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.stickers",
+      "version": "1.1.1",
+      "sha256": "a245a8bdf38af915ba072c286db3d482b534d22635d787f2afe92fb60afc44b1",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.stickers",
+      "version": "2.0.0",
+      "sha256": "df2ff2bb5c972639f56d2d41f2799b779e702444c568742c1aebc6d4dd59f010",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.stickers",
+      "version": "2.0.1",
+      "sha256": "955cbac56015b2f6957d18d12b00b86ff9d918182bb168e790acc6a93815b6b2",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.stickers",
+      "version": "2.0.2",
+      "sha256": "ede239d2ed3d09d985352fa017c03ce62a342815cd5e98842e0a3f64f7f3acfe",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.token-quota",
+      "version": "1.1.0",
+      "sha256": "0c4f5385598df49da0afb4ffd86498e29cc4d5b2bbc18abd6728d9b0da7ed240",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.token-quota",
+      "version": "1.1.1",
+      "sha256": "fec73ecacf71fb25e525393b1aa5fea5c2e451a219bc499e6e00c9dccf8477e1",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.token-quota",
+      "version": "2.0.0",
+      "sha256": "37bf036aedaf6224fba0862b5f5a6f7ea13148c369209ee662e89df5a58b058c",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.token-quota",
+      "version": "2.0.1",
+      "sha256": "048f2fc5efab457fccbdd88e4e3c6e19ee3a70433477f881372028417b60b39d",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.token-quota",
+      "version": "2.0.2",
+      "sha256": "ef815a586c6ca0ae4cf3e1c8e4044fa0740c9eb211bdfd427928cf6cc330714d",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.vibes",
+      "version": "1.1.0",
+      "sha256": "0d277652dfebe8e6c840ca2ab62f5e702662bfa6205cd247c4d9fafc55166606",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.vibes",
+      "version": "1.1.1",
+      "sha256": "5c9495097b86ed6ff67a24232b4aaa1a71977ccf5eb9d0d52035da04562db07d",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.vibes",
+      "version": "2.0.0",
+      "sha256": "268303eae8a743554944a379aa8b489606dfb4f7efdc73da83dad5549d1ec2cf",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.voice",
+      "version": "1.1.0",
+      "sha256": "5d08c23b04ba738341920812eac30526da682db71693fe8a86ff0e67d78b5d52",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.voice",
+      "version": "1.1.1",
+      "sha256": "fb1562fe90b829faac819857e9613f9acbf75464a54d094dfd40e631208847f1",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.voice",
+      "version": "2.0.0",
+      "sha256": "f7a5538509b764f5cc7718760ce065b99d5fa14beac571f703eeed7e3a3ff201",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.websearch",
+      "version": "1.1.0",
+      "sha256": "6f7f2ce32d2f620d2db8e9bdcb1a245b51c36ab503660c2f31f20ac26d371be0",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.websearch",
+      "version": "1.1.1",
+      "sha256": "9f09f76b08f1570e4578c2e6721b39a421cabcd9070a40a90781712b8a97aee2",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.websearch",
+      "version": "1.1.2",
+      "sha256": "330e3bd7600a8140bfa271ad7f307d153730f786fe10907486e14457282cad73",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    },
+    {
+      "id": "preset.feature.websearch",
+      "version": "2.0.0",
+      "sha256": "55fb05704360b2dcefc7b7c2fd213f20fbfb3d713bcc3ea363844903df9b7e70",
+      "status": "withdrawn",
+      "reason": "历史发行已撤下；该版本不再提供下载。",
+      "updatedAt": "2026-12-11T05:00:25Z"
+    }
+  ]
 }

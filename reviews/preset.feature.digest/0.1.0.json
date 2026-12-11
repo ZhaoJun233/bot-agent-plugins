@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "preset.feature.digest",
+  "version": "0.1.0",
+  "sha256": "6ad44675cd589f6c427672618ed733a76a2ed8b00a26b48bd865feb03b452a12",
+  "sourceRevision": "aa83a6f5fe27da73910cc16a7086fa6f7b4c1e71",
+  "reviewer": "ZhaoJun233",
+  "reviewedAt": "2026-12-10T13:19:56Z",
+  "evidence": [
+    "https://github.com/ZhaoJun233/bot-agent-plugins/pull/33",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/actions/runs/48554126653",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/commit/aa83a6f5fe27da73910cc16a7086fa6f7b4c1e71",
+    "https://github.com/ZhaoJun233/bot-agent-plugins/releases/tag/preset.feature.digest-0.1.0"
+  ],
+  "notes": "源码候选在 PR #33 经过受保护的维护者审批；记录时间为此次源码审核工作流完成时间。发行后由自动化独立下载并校验包和清单，不代表维护者逐字节人工审计。目录候选另行审批。"
+}
