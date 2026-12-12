@@ -4,6 +4,7 @@ import copy
 import datetime
 import json
 import re
+import sys
 from pathlib import Path
 
 from jsonschema import ValidationError
@@ -94,17 +95,36 @@ def check_approval_age(payload, now):
         raise ValueError("Governance candidate is over 24 hours old; refresh and approve the new SHA")
 
 
+def emit_result(result):
+    print(json.dumps(result))
+    if result["state"] in ("current", "pending_review") and not result.get("alert_failed"):
+        return 0
+    print("::error::Governance maintenance: " + result["state"], file=sys.stderr)
+    if result.get("alert_failed"):
+        print("::error::Governance issue notification failed", file=sys.stderr)
+    return 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
-    documents = {path: (args.root / path).read_bytes() for path in FILES}
-    updates = prepare(documents, now_utc())
-    if updates:
+    try:
+        now = now_utc()
+        documents = {path: (args.root / path).read_bytes() for path in FILES}
+        updates = prepare(documents, now)
+        state = publication_state(documents[FILES[1]], now)
+    except (OSError, ValueError, ValidationError, RecursionError):
+        return emit_result({"state": "source_invalid"})
+    if not updates:
+        return emit_result({"state": state})
+    try:
         for path, payload in updates.items():
             (args.root / path).write_bytes(payload)
-    print("Timestamp refresh prepared" if updates else "Published timestamp is current")
+    except OSError:
+        return emit_result({"state": "refresh_blocked"})
+    return emit_result({"state": "expired" if state == "expired" else "pending_review", "candidate": "pending_review"})
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

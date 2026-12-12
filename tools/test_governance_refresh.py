@@ -1,14 +1,20 @@
 """Publication age, exact write ownership and GitHub orchestration regressions."""
 import copy
 import datetime
+import io
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from jsonschema import ValidationError
 
 from governance_refresh import FILES, check_approval_age, parse, prepare, publication_state, timestamp_only
 from governance_maintenance import BRANCH, MARKER, TITLE, maintain, prior_refresh, report_state
 from marketplace_github import GitHubError
+import governance_maintenance
+import governance_refresh
 
 START = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
 
@@ -238,6 +244,119 @@ class MaintenanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Main changed"):
             maintain(api, lambda *_: feed(), START + datetime.timedelta(hours=73))
         self.assertFalse(any(path.startswith("/git/refs") for _, path, _ in api.calls))
+
+
+class ExitContractTests(unittest.TestCase):
+    def setUp(self):
+        self.api = FakeApi()
+
+    def check_cli(self, seconds, expected, code, payload=None):
+        env = {"GITHUB_ACTIONS": "true", "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "schedule"}
+        with (patch.dict(os.environ, env, clear=True),
+              patch("sys.argv", ["maintenance", "--repository", self.api.repository]),
+              patch("governance_maintenance.GitHub", return_value=self.api),
+              patch("governance_maintenance.now_utc", return_value=START + datetime.timedelta(seconds=seconds)),
+              patch("governance_maintenance.published_feed", return_value=feed() if payload is None else payload,
+                    side_effect=payload if isinstance(payload, Exception) else None),
+              patch("sys.stdout", new_callable=io.StringIO) as output,
+              patch("sys.stderr", new_callable=io.StringIO) as errors):
+            self.assertEqual(code, governance_maintenance.main())
+        result = json.loads(output.getvalue())
+        self.assertEqual(expected, result["state"])
+        self.assertEqual(bool(code), "::error::" in errors.getvalue())
+        if code:
+            self.assertIn(expected, errors.getvalue())
+        return result
+
+    def test_preparation_and_expiry_seconds(self):
+        for seconds, state, code in ((72*3600-1, "current", 0), (72*3600, "pending_review", 0),
+                                     (120*3600, "pending_review", 0), (120*3600+1, "expired", 1)):
+            with self.subTest(seconds=seconds):
+                self.api = FakeApi()
+                result = self.check_cli(seconds, state, code)
+                if state != "current":
+                    self.assertEqual("pending_review", result["candidate"])
+                    self.assertEqual(17, result["pr_number"])
+                self.assertEqual(code, len(self.api.issues))
+
+    def test_future_tolerance_seconds(self):
+        self.check_cli(-300, "current", 0)
+        self.check_cli(-301, "public_invalid", 1)
+
+    def test_pending_age_and_repeated_run(self):
+        MaintenanceTests.pending(self, self.api, "2026-01-04T00:00:00Z")
+        for seconds in (96*3600-1, 96*3600, 96*3600):
+            self.assertTrue(self.check_cli(seconds, "pending_review", 0)["pending_current"])
+        self.assertFalse(self.api.calls)
+        self.api.new_sha = "e" * 40
+        result = self.check_cli(96*3600+1, "pending_review", 0)
+        self.assertEqual(self.api.new_sha, result["candidate_sha"])
+        self.assertEqual(1, sum(path.endswith("/dispatches") for _, path, _ in self.api.calls))
+
+    def test_unknown_branch_preserved_and_alert_deduplicated(self):
+        self.api.reference = {"object": {"sha": self.api.head}}
+        for _ in range(2):
+            self.check_cli(72*3600, "refresh_blocked", 1)
+        self.assertEqual(["/issues"], [path for _, path, _ in self.api.calls])
+        self.assertIn("refresh_blocked", self.api.issues[0]["body"])
+
+    def test_changed_base_blocks_dispatch(self):
+        MaintenanceTests.pending(self, self.api, "2026-01-04T00:00:00Z")
+        self.api.compare["merge_base_commit"]["sha"] = "e" * 40
+        self.check_cli(73*3600, "refresh_blocked", 1)
+        self.assertEqual(["/issues"], [path for _, path, _ in self.api.calls])
+
+    def test_pending_files_must_have_same_stamp(self):
+        MaintenanceTests.pending(self, self.api, "2026-01-04T00:00:00Z")
+        self.api.candidate_documents[FILES[0]] = feed("2026-01-04T00:00:01Z")
+        self.check_cli(73*3600, "refresh_blocked", 1)
+
+    def test_dispatch_failure_is_not_pending(self):
+        write = self.api.write
+
+        def fail_dispatch(method, path, data):
+            if path.endswith("/dispatches"):
+                raise GitHubError("unavailable")
+            return write(method, path, data)
+
+        self.api.write = fail_dispatch
+        result = self.check_cli(72*3600, "refresh_blocked", 1)
+        self.assertNotIn("candidate", result)
+        self.assertIn("refresh_blocked", self.api.issues[0]["body"])
+
+    def test_alert_failure_preserves_primary_error(self):
+        with patch.object(self.api, "get", side_effect=GitHubError("unavailable")):
+            result = self.check_cli(0, "github_api_unavailable", 1)
+        self.assertTrue(result["alert_failed"])
+
+    def test_public_errors_and_recovery(self):
+        for value, state in ((GitHubError("public_unavailable"), "public_unavailable"),
+                             (b"{}", "public_invalid"), (feed("2026-01-02T00:00:00Z"), "public_source_mismatch")):
+            self.check_cli(73*3600, state, 1, value)
+            count = len(self.api.calls)
+            self.check_cli(73*3600, state, 1, value)
+            self.assertEqual(count, len(self.api.calls))
+        self.api.documents[FILES[0]] = b"{}"
+        self.check_cli(73*3600, "source_invalid", 1)
+        self.api.documents[FILES[0]] = feed()
+        self.check_cli(73*3600, "pending_review", 0)
+        self.assertEqual(["closed"], [issue["state"] for issue in self.api.issues])
+
+    def test_local_preparation_exit_codes(self):
+        for hours, payload, expected, code in ((0, feed(), "current", 0), (72, feed(), "pending_review", 0),
+                                               (121, feed(), "expired", 1), (0, b"{}", "source_invalid", 1)):
+            with (self.subTest(state=expected), tempfile.TemporaryDirectory() as root,
+                  patch("sys.argv", ["refresh", "--root", root]),
+                  patch("governance_refresh.now_utc", return_value=START + datetime.timedelta(hours=hours)),
+                  patch("sys.stdout", new_callable=io.StringIO) as output,
+                  patch("sys.stderr", new_callable=io.StringIO) as errors):
+                for path in FILES:
+                    target = Path(root) / path
+                    target.parent.mkdir(exist_ok=True)
+                    target.write_bytes(payload)
+                self.assertEqual(code, governance_refresh.main())
+                self.assertEqual(expected, json.loads(output.getvalue())["state"])
+                self.assertEqual(bool(code), "::error::" in errors.getvalue())
 
 
 if __name__ == "__main__":
