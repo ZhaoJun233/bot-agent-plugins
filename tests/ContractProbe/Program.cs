@@ -45,12 +45,21 @@ if (args.Length >= 1 && args[0] == "--official")
     return;
 }
 
+var publishedHost = args is ["--published-010", _, _, _, _, _];
+if (publishedHost) args = args[1..];
 if (args.Length != 2 && args.Length != 5)
-    throw new ArgumentException("Usage: ContractProbe <host-core.dll> <plugin.dll> [<entry-type> <id> <version>]");
+    throw new ArgumentException("Usage: ContractProbe [--published-010] <host-core.dll> <plugin.dll> [<entry-type> <id> <version>]");
 var entryType = args.Length == 5 ? args[2] : "Marketplace.Examples.HelloPlugin";
 var expectedId = args.Length == 5 ? args[3] : "community.example.hello";
 var expectedVersion = args.Length == 5 ? args[4] : "1.0.0";
 var core = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args[0]));
+if (publishedHost)
+{
+    if (core.GetName().Version != new Version(0, 1, 0, 0))
+        throw new InvalidOperationException("Expected published 0.1.0 Core.");
+    // PluginPackageLoader shares the host IBotPlugin assembly by name, even for older API references.
+    AssemblyLoadContext.Default.Resolving += (_, name) => name.Name == core.GetName().Name ? core : null;
+}
 var contract = core.GetType("BotAgent.Domain.Plugins.IBotPlugin", throwOnError: true)!;
 var contextType = core.GetType("BotAgent.Domain.Plugins.PluginContext", throwOnError: true)!;
 var pluginAssembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args[1]));

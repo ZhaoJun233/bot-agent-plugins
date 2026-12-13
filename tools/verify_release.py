@@ -8,6 +8,8 @@ from validate_python import validate_python_archive
 
 
 def verify_release(manifest_path, before, after=None):
+    if after is not None and Path(before).samefile(after):
+        raise ValueError("Expected independent pre- and post-publication files")
     data = document(manifest_path)
     manifest = data.get("manifest", data)
     for archive in (before, after):
