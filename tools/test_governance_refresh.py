@@ -91,6 +91,10 @@ class FakeApi:
         self.base = "a" * 40
         self.head = "b" * 40
         self.new_sha = self.head
+        self.runs = [{"id": 23, "run_number": 7, "run_attempt": 1, "event": "workflow_dispatch",
+                      "path": ".github/workflows/maintainer-review.yml", "head_branch": "main", "head_sha": self.base,
+                      "display_title": "Review PR 17 at " + self.head, "status": "waiting", "conclusion": None}]
+        self.run_queries = 0
         self.changed = [{"filename": path, "status": "modified"} for path in FILES]
         self.compare = {"status": "ahead", "merge_base_commit": {"sha": self.base}}
     def file(self, path, revision):
@@ -98,10 +102,14 @@ class FakeApi:
             return self.candidate_documents[path]
         return self.documents[path]
     def get(self, path, **kwargs):
+        if path == "/actions/workflows/maintainer-review.yml/runs?branch=main&event=workflow_dispatch&head_sha=" + self.base + "&per_page=100":
+            self.run_queries += 1
+            return {"total_count": len(self.runs), "workflow_runs": copy.deepcopy(self.runs)}
         if path == "/git/ref/heads/main": return {"object": {"sha": self.base}}
         if path.startswith("/issues?"): return copy.deepcopy([i for i in self.issues if i["state"] == "open"])
         if path.startswith("/pulls?state=open"): return copy.deepcopy(self.pulls)
         if path.startswith("/pulls?state=closed"): return copy.deepcopy(self.closed)
+        if path == "/pulls/17": return copy.deepcopy(self.pulls[0])
         if path == "/git/ref/heads/" + BRANCH: return self.reference
         if path.startswith("/git/commits/"): return {"tree": {"sha": "c" * 40}}
         if path.startswith("/compare/"): return self.compare
@@ -121,8 +129,9 @@ class FakeApi:
 class MaintenanceTests(unittest.TestCase):
     def pending(self, api, stamp):
         api.reference = {"object": {"sha": api.head}}
-        api.pulls = [{"number": 17, "title": TITLE, "body": MARKER,
-                      "head": {"sha": api.head, "repo": {"full_name": api.repository}}}]
+        api.pulls = [{"number": 17, "title": TITLE, "body": MARKER, "state": "open",
+                      "base": {"sha": api.base, "ref": "main", "repo": {"full_name": api.repository, "default_branch": "main"}},
+                      "head": {"sha": api.head, "ref": BRANCH, "repo": {"full_name": api.repository}}}]
         api.candidate_documents = dict.fromkeys(FILES, feed(stamp))
 
     def test_real_write_contract_creates_one_pr_and_dispatches_no_approval(self):
@@ -323,6 +332,116 @@ class ExitContractTests(unittest.TestCase):
         result = self.check_cli(72*3600, "refresh_blocked", 1)
         self.assertNotIn("candidate", result)
         self.assertIn("refresh_blocked", self.api.issues[0]["body"])
+
+    def test_failed_dispatch_cannot_recover_from_fresh_pr_alone(self):
+        write = self.api.write
+        self.api.runs.clear()
+
+        def fail_dispatch(method, path, data):
+            if path.endswith('/dispatches'):
+                MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+                raise GitHubError('unavailable')
+            return write(method, path, data)
+
+        self.api.write = fail_dispatch
+        self.check_cli(72*3600, 'refresh_blocked', 1)
+        self.api.calls.clear()
+        for hours in (73, 74):
+            result = self.check_cli(hours*3600, 'refresh_blocked', 1)
+            self.assertNotIn('candidate', result)
+            self.assertEqual('open', self.api.issues[0]['state'])
+            self.assertEqual([], self.api.calls)
+        self.assertEqual(2, self.api.run_queries)
+        self.api.runs = FakeApi().runs
+        for hours in (75, 76):
+            result = self.check_cli(hours*3600, 'pending_review', 0)
+            self.assertEqual(23, result['review_run_id'])
+        self.assertEqual('closed', self.api.issues[0]['state'])
+        self.assertEqual(['/issues/1/comments', '/issues/1'], [path for _, path, _ in self.api.calls])
+
+    def test_pending_requires_latest_exact_review(self):
+        for change in ({'event': 'push'}, {'path': 'other'}, {'head_branch': 'dev'}, {'head_sha': 'c'*40},
+                       {'display_title': 'Review PR 18 at ' + 'b'*40}, {'display_title': 'Review PR 17 at ' + 'c'*40},
+                       {'status': 'completed', 'conclusion': 'failure'}, {'status': 'completed', 'conclusion': 'cancelled'},
+                       {'status': 'completed', 'conclusion': 'skipped'}, {'status': 'unknown'}, {'id': None}):
+            with self.subTest(change=change):
+                self.api = FakeApi()
+                MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+                self.api.runs[0].update(change)
+                self.check_cli(73*3600, 'refresh_blocked', 1)
+                self.assertEqual(['/issues'], [path for _, path, _ in self.api.calls])
+
+    def test_failed_newer_review_blocks_older_success(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        run = self.api.runs[0]
+        run.update(status='completed', conclusion='success')
+        self.api.runs.append({**run, 'id': 24, 'run_number': 8, 'conclusion': 'failure'})
+        self.check_cli(73*3600, 'refresh_blocked', 1)
+        self.api.runs[1].update(run_attempt=2, conclusion='success')
+        self.assertEqual(24, self.check_cli(74*3600, 'pending_review', 0)['review_run_id'])
+        self.api.runs[1].update(display_title='Review PR 17 at ' + 'c'*40)
+        self.check_cli(75*3600, 'refresh_blocked', 1)
+
+    def test_ref_change_during_run_verification_is_not_recovery(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        read = self.api.get
+
+        def moved(path, **kwargs):
+            result = read(path, **kwargs)
+            if path.startswith('/actions/'):
+                self.api.reference = {'object': {'sha': 'd'*40}}
+            return result
+
+        self.api.get = moved
+        self.check_cli(73*3600, 'refresh_blocked', 1)
+        self.assertEqual(['/issues'], [path for _, path, _ in self.api.calls])
+
+    def test_review_lookup_failure_or_partial_list_stays_blocked(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        read = self.api.get
+        for response in (GitHubError('unavailable'), {'total_count': 101, 'workflow_runs': self.api.runs}):
+            def incomplete(path, **kwargs):
+                if path.startswith('/actions/'):
+                    if isinstance(response, Exception):
+                        raise response
+                    return response
+                return read(path, **kwargs)
+            self.api.get = incomplete
+            self.check_cli(73*3600, 'refresh_blocked', 1)
+        self.assertEqual(['/issues'], [path for _, path, _ in self.api.calls])
+
+    def test_closed_pr_during_review_lookup_preserves_dispatch_alert(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        report_state(self.api, 'refresh_blocked')
+        self.api.calls.clear()
+        read = self.api.get
+
+        def closed(path, **kwargs):
+            result = read(path, **kwargs)
+            if path.startswith('/actions/'):
+                self.api.pulls[0]['state'] = 'closed'
+            return result
+
+        self.api.get = closed
+        self.check_cli(73*3600, 'refresh_blocked', 1)
+        self.assertEqual('open', self.api.issues[0]['state'])
+        self.assertEqual([], self.api.calls)
+
+    def test_duplicate_run_id_cannot_confirm_dispatch(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        self.api.runs.append({**self.api.runs[0], 'run_number': 8})
+        self.check_cli(73*3600, 'refresh_blocked', 1)
+        self.assertEqual(['/issues'], [path for _, path, _ in self.api.calls])
+
+    def test_closed_unmerged_refresh_stays_blocked_when_due(self):
+        MaintenanceTests.pending(self, self.api, '2026-01-04T00:00:00Z')
+        self.api.closed = [{**self.api.pulls.pop(), 'state': 'closed', 'merged_at': None,
+                            'merge_commit_sha': 'c'*40}]
+        self.check_cli(71*3600, 'current', 0)
+        for hours in (72, 73, 121):
+            self.check_cli(hours*3600, 'refresh_blocked', 1)
+        self.assertEqual(self.api.head, self.api.reference['object']['sha'])
+        self.assertEqual(['/issues'], [path for _, path, _ in self.api.calls])
 
     def test_alert_failure_preserves_primary_error(self):
         with patch.object(self.api, "get", side_effect=GitHubError("unavailable")):

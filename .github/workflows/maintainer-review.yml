@@ -17,6 +17,7 @@ on:
         type: string
 permissions:
   contents: read
+cache-mode: none
 concurrency:
   group: marketplace-review-${{ inputs.pr_number }}
   cancel-in-progress: true

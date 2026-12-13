@@ -34,7 +34,7 @@ The contributor lane cannot change the ledger or feed. The maintainer lane compa
 
 ## CI threat boundary
 
-[Contributor workflow](../.github/workflows/validate.yml): `pull_request_target`, pinned checkout/setup actions, `contents: read`, no persisted checkout credentials, no submodules/LFS, no user expressions interpolated into shell programs. Validator, schemas and pip requirements come from the exact trusted PR base. Candidate head is data only. [Validator](../tools/validate_pr.py) neither imports candidate modules nor starts processes nor performs network operations. The GitHub infrastructure checks out data and installs trusted validator dependencies; that is not candidate package execution.
+[Contributor workflow](../.github/workflows/validate.yml): a permissionless [PR signal](../.github/workflows/pr-signal.yml) triggers `workflow_run` on the default branch. Only a successful signal matching one open PR, its exact base, head, repository and branch is accepted. No upstream artifacts are consumed. Pinned checkout/setup actions, read-only contents and PR metadata, no persisted checkout credentials, no submodules/LFS, no user expressions interpolated into shell programs. Validator, schemas and pip requirements come from the exact trusted PR base. Candidate head is data only during routing. [Validator](../tools/validate_pr.py) neither imports candidate modules nor starts processes nor performs network operations.
 
 The contributor allowlist covers canonical submissions and generated index/repository/presentation/archive manifests only. Reviews, governance, builtin inputs, schemas, validators, workflows and arbitrary source are denied. A changed or injected candidate script cannot replace the trusted validator.
 

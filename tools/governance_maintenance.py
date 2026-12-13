@@ -12,12 +12,13 @@ from jsonschema import ValidationError
 
 from governance_refresh import (APPROVAL_MAX_AGE_HOURS, FILES, GovernanceSourceError, age_hours,
                                 emit_result, now_utc, parse, prepare, publication_state, timestamp_only)
-from marketplace_github import GitHub, GitHubError, NoRedirect
+from marketplace_github import GitHub, GitHubError, NoRedirect, SHA, verify_pull_request
 
 BRANCH = "automation/governance-refresh"
 TITLE = "chore(market): refresh governance publication timestamp"
 ALERT_TITLE = "Marketplace governance publication needs attention"
 MARKER = "<!-- marketplace-governance-maintenance -->"
+REVIEW = "/actions/workflows/maintainer-review.yml"
 
 
 def published_feed(repository, default_branch):
@@ -96,6 +97,32 @@ def verify_owned_diff(api, pull, base_sha):
         raise ValueError("Candidate timestamps disagree")
 
 
+def verified_review_run(api, number, base_sha, head):
+    if type(number) is not int or number <= 0 or not SHA.fullmatch(base_sha) or not SHA.fullmatch(head):
+        raise ValueError("Invalid refresh review identity")
+    response = api.get(REVIEW + "/runs?branch=main&event=workflow_dispatch&head_sha=" + base_sha + "&per_page=100")
+    runs = response["workflow_runs"]
+    if not isinstance(runs, list) or type(response["total_count"]) is not int or response["total_count"] != len(runs):
+        raise ValueError("Incomplete review run history")
+    prefix = f"Review PR {number} at "
+    matches = [run for run in runs if run["display_title"].startswith(prefix)]
+    if not matches:
+        raise ValueError("No matching review dispatch; verify or dispatch the exact candidate manually")
+    if any(type(run[key]) is not int or run[key] <= 0 for run in matches for key in ("id", "run_number", "run_attempt")):
+        raise ValueError("Invalid review run identity")
+    if any(len({run[key] for run in matches}) != len(matches) for key in ("id", "run_number")):
+        raise ValueError("Ambiguous review run history")
+    latest = max(matches, key=lambda run: run["run_number"])
+    if (latest["display_title"] != prefix + head or latest["event"] != "workflow_dispatch"
+            or latest["path"] != ".github/workflows/maintainer-review.yml"
+            or latest["head_branch"] != "main" or latest["head_sha"] != base_sha):
+        raise ValueError("Review run does not match the trusted workflow and base")
+    active = latest["status"] in ("queued", "in_progress", "waiting", "pending", "requested") and latest["conclusion"] is None
+    if not active and not (latest["status"] == "completed" and latest["conclusion"] == "success"):
+        raise ValueError("Latest review is neither active nor successful")
+    return latest["id"]
+
+
 def create_refresh(api, base_sha, default_branch, documents, updates, now):
     pull, reference = prior_refresh(api, default_branch, base_sha)
     if pull:
@@ -104,9 +131,15 @@ def create_refresh(api, base_sha, default_branch, documents, updates, now):
         if ancestor != base_sha:
             raise ValueError("Pending refresh base changed; preserve the candidate for maintainer reconciliation")
         if age_hours(api.file("governance.json", head), now) <= APPROVAL_MAX_AGE_HOURS:
-            if api.get("/git/ref/heads/main")["object"]["sha"] != base_sha:
-                raise ValueError("Main changed during candidate verification")
-            return {"pr_number": pull["number"], "candidate_sha": head, "base_sha": base_sha, "pending_current": True}
+            run_id = verified_review_run(api, pull["number"], base_sha, head)
+            # Closing a PR can leave both refs unchanged while the run lookup is in flight.
+            current = verify_pull_request(api, pull["number"], base_sha, head)
+            if (current["head"]["ref"] != BRANCH or current["head"]["repo"]["full_name"] != api.repository
+                    or api.get("/git/ref/heads/main")["object"]["sha"] != base_sha
+                    or api.get("/git/ref/heads/" + BRANCH)["object"]["sha"] != head):
+                raise ValueError("Refresh identity changed during candidate verification")
+            return {"pr_number": pull["number"], "candidate_sha": head, "base_sha": base_sha,
+                    "pending_current": True, "review_run_id": run_id}
     base = api.get("/git/commits/" + base_sha)
     entries = []
     for path in FILES:
@@ -130,7 +163,7 @@ def create_refresh(api, base_sha, default_branch, documents, updates, now):
         pull = api.write("POST", "/pulls", {"title": TITLE, "head": BRANCH, "base": default_branch,
             "body": MARKER + "\n\nOnly generatedAt in governance/ledger.json and governance.json changes. Maintainer approval and merge are required; this automation never approves or merges."})
     # Token-created PRs must not rely on an implicit PR event running validation.
-    api.write("POST", "/actions/workflows/maintainer-review.yml/dispatches", {"ref": default_branch,
+    api.write("POST", REVIEW + "/dispatches", {"ref": default_branch,
         "inputs": {"pr_number": str(pull["number"]), "base_sha": base_sha, "candidate_sha": commit["sha"]}})
     return {"pr_number": pull["number"], "candidate_sha": commit["sha"], "base_sha": base_sha}
 

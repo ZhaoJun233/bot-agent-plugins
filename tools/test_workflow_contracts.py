@@ -64,15 +64,37 @@ class WorkflowContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             yaml.load('jobs: {}\njobs: {}', Loader=WorkflowLoader)
 
+    def test_public_repository_event_policy(self):
+        for name in ('validate', 'pr-signal', 'tooling', 'maintainer-review', 'governance-maintenance'):
+            self.assertNotIn('pull_request_target', workflow(name)['on'],
+                             'GitHub restricts pull_request_target on public repositories by default.')
+
+    def test_signal_is_not_validation_or_approval(self):
+        signal = workflow('pr-signal')
+        self.assertEqual({'pull_request': {'branches': ['main'], 'types': ['opened', 'synchronize', 'reopened']}},
+                         signal['on'])
+        self.assertEqual({}, signal['permissions'])
+        self.assertEqual({'signal': {'runs-on': 'ubuntu-latest', 'timeout-minutes': '1', 'steps': [
+            {'run': "echo 'Await independent marketplace validation on the default branch'"}]}}, signal['jobs'])
+        self.assertEqual({'workflow_run': {'workflows': [signal['name']], 'types': ['completed']}}, self.validate['on'])
+        job = self.validate['jobs']['data-and-routing']
+        snapshot, checkout, route = job['steps'][-3:]
+        self.assertEqual('snapshot', snapshot['id'])
+        self.assertEqual('python tools/marketplace_gate.py inspect-signal', snapshot['run'])
+        self.assertEqual('${{ steps.snapshot.outputs.head_repository }}', checkout['with']['repository'])
+        self.assertEqual(checkout['with']['repository'], job['outputs']['head_repository'])
+        self.assertEqual('route', route['id'])
+        self.assertNotIn('download-artifact', str(job))
+
     def test_trusted_routing(self):
-        self.assertEqual({'pull_request_target': {'types': ['opened', 'synchronize', 'reopened']}}, self.validate['on'])
         self.assertEqual({'data-and-routing', 'tooling'}, set(self.validate['jobs']))
         for caller, route, base, head in (
-                (self.validate, 'data-and-routing', 'github.event.pull_request.base.sha', 'github.event.pull_request.head.sha'),
+                (self.validate, 'data-and-routing', 'github.sha', 'github.event.workflow_run.head_sha'),
                 (self.review, 'prepare', 'github.sha', 'inputs.candidate_sha')):
             self.assertEqual(READ, caller['permissions'])
             job = caller['jobs'][route]
-            self.assertEqual(READ, job.get('permissions', READ))
+            expected = {**READ, 'pull-requests': 'read'} if caller is self.validate else READ
+            self.assertEqual(expected, job.get('permissions', READ))
             self.assertEqual('trusted', job['defaults']['run']['working-directory'])
             checkouts = [step['with'] for step in job['steps'] if step.get('uses', '').startswith('actions/checkout@')]
             self.assertEqual([('trusted', '${{ ' + base + ' }}'), ('candidate', '${{ ' + head + ' }}')],
@@ -102,6 +124,52 @@ class WorkflowContracts(unittest.TestCase):
             self.assertNotIn('if', step)
             if step.get('uses', '').startswith('actions/checkout@'):
                 self.assertEqual('false', step['with']['persist-credentials'])
+
+    def check_cache_isolation(self, definition):
+        self.assertEqual('none', definition.get('cache-mode'))
+        for job in definition['jobs'].values():
+            self.assertEqual('none', job.get('cache-mode', definition['cache-mode']))
+            for step in job.get('steps', []):
+                action = step.get('uses', '').split('@')[0].lower()
+                self.assertFalse(action.startswith('actions/cache'))
+                options = step.get('with', {})
+                self.assertNotIn('cache', options)
+                if action == 'actions/setup-node':
+                    self.assertEqual('false', options.get('package-manager-cache'))
+
+    def test_candidate_workflows_disable_cache_access(self):
+        for name in ('validate', 'tooling', 'maintainer-review', 'pr-signal'):
+            with self.subTest(name=name):
+                self.check_cache_isolation(workflow(name))
+
+    def test_cache_overrides_and_automatic_node_cache_are_rejected(self):
+        for mode in ('write', 'write-only', 'read'):
+            definition = copy.deepcopy(self.native)
+            definition['jobs']['native-tooling']['cache-mode'] = mode
+            with self.subTest(mode=mode), self.assertRaises(AssertionError):
+                self.check_cache_isolation(definition)
+        steps = self.native['jobs']['native-tooling']['steps']
+        node, = [step for step in steps if step.get('uses', '').startswith('actions/setup-node@')]
+        for options in ({}, {'package-manager-cache': 'true'}, {'package-manager-cache': 'false', 'cache': 'npm'}):
+            node['with'] = options
+            with self.subTest(options=options), self.assertRaises(AssertionError):
+                self.check_cache_isolation(self.native)
+
+    def test_review_run_name_binds_pr_and_full_candidate_for_maintenance(self):
+        self.assertEqual('Review PR ${{ inputs.pr_number }} at ${{ inputs.candidate_sha }}', self.review['run-name'])
+        self.assertIn('github.sha', self.review['jobs']['prepare']['steps'][1]['with']['ref'])
+
+    def test_cache_access_cannot_be_restored_by_callers_or_extra_actions(self):
+        for caller in (self.validate, self.review):
+            definition = copy.deepcopy(caller)
+            definition['jobs']['tooling']['cache-mode'] = 'write'
+            with self.subTest(caller=caller['name']), self.assertRaises(AssertionError):
+                self.check_cache_isolation(definition)
+        for action in ('actions/cache/restore', 'actions/cache/save', 'Actions/Cache'):
+            definition = copy.deepcopy(self.native)
+            definition['jobs']['native-tooling']['steps'].append({'uses': action + '@v4'})
+            with self.subTest(action=action), self.assertRaises(AssertionError):
+                self.check_cache_isolation(definition)
 
     def test_approval_is_separate_and_has_no_checkout(self):
         self.assertEqual({'workflow_dispatch'}, set(self.review['on']))
