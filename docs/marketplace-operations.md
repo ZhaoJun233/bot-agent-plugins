@@ -59,3 +59,5 @@ Hello 1.0.0 的既有资产保持原样；Hello 1.0.1 与 Python 示例（`commu
 运行 `dotnet build OfficialPlugins.slnx -c Release`、`python tools/build_official_releases.py`、`python tools/generate_catalog.py --check`、`python -m unittest discover -s tools -p 'test_*.py'`，构建 Hello 和模板，执行工作流中的 `ContractProbe` 与 `OfficialPlugins.TestKitTests` 探针。固定包另用 `tools/verify_release.py` 对比发布前和独立下载副本，不能把同一文件传两次当成网络发布证明。
 
 交付记录逐项写明：源码/目录提交、SDK 与包哈希、用户批准、真实 Release URL、Windows/Linux 原生命令和退出码、合成/真实范围及未通过项。仓库设置、治理演练、宿主界面和生命周期各有独立证据；不得由目录单测推断整个市场验收完成。
+
+<!-- Temporary routing verification for documentation changes. -->
