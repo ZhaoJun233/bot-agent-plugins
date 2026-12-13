@@ -1,9 +1,13 @@
 """Offline evidence mutations. No test opens a network connection or runs downloaded code."""
 import copy
+from email.message import Message
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 import readback_010 as gate
 from probe_host_010 import REVISION
@@ -46,6 +50,14 @@ class ReleaseReadbackTests(unittest.TestCase):
 
     def test_complete_publication(self):
         gate.validate_publication(self.tag, self.pins, [self.release], [self.ref])
+
+    def test_unrelated_publications_are_not_ignored(self):
+        for tag in ('extra-0.1.0', 'community.example.hello-0.2.0'):
+            extra = dict(self.release, tag_name=tag)
+            ref = dict(self.ref, ref='refs/tags/' + tag)
+            for releases, refs in (([extra], []), ([], [ref]), ([extra], [ref])):
+                with self.subTest(tag=tag, releases=len(releases), refs=len(refs)), self.assertRaises(ValueError):
+                    gate.validate_publication(self.tag, self.pins, [self.release, *releases], [self.ref, *refs])
 
     def test_missing_duplicate_and_retargeted_refs(self):
         for refs in ([], [self.ref] * 2, [dict(self.ref, object={'type': 'commit', 'sha': 'f' * 40})],
@@ -116,3 +128,97 @@ class ReleaseReadbackTests(unittest.TestCase):
                         'python tools/readback_010.py --rebuild-before --output artifacts/readback-010']:
             step, = [s for s in steps if s.get('run') == command]
             self.assertEqual({'name', 'run'}, set(step))
+
+
+class PublicationInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.pins = gate.inventory()
+        self.rows = {'releases': [], 'tags': [], 'refs': []}
+        for plugin, pins in self.pins.items():
+            tag = plugin + '-0.1.0'
+            assets = [dict(name=name, state='uploaded', size=pin['size'], digest='sha256:' + pin['sha256'],
+                           browser_download_url=gate.OFFICIAL_RELEASE_PREFIX + tag + '/' + name)
+                      for name, pin in pins.items()]
+            self.rows['releases'].append(dict(tag_name=tag, target_commitish=gate.SOURCE, assets=assets,
+                                              immutable=True, draft=False, prerelease=False, published_at='2026-01-01'))
+            self.rows['tags'].append(dict(name=tag, commit={'sha': gate.SOURCE}))
+            self.rows['refs'].append(dict(ref='refs/tags/' + tag, object={'type': 'commit', 'sha': gate.SOURCE}))
+
+    def responses(self):
+        for endpoint in ('releases', 'tags'):
+            base = gate.API_BY_ID + endpoint + '?per_page=10&page='
+            yield self.rows[endpoint][:10], [f'<{base}2>; rel="next", <{base}2>; rel="last"']
+            yield self.rows[endpoint][10:], [f'<{base}1>; rel="prev"', f'<{base}1>; rel="first"']
+        yield self.rows['refs'], []
+
+    def check(self, responses):
+        pages = [(json.dumps(rows).encode('utf-8'), links) for rows, links in responses]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(gate, 'download', side_effect=pages) as download:
+            output = Path(tmp)
+            gate.check_publications(output, self.pins)
+            for key, rows in self.rows.items():
+                self.assertEqual(rows, gate.document(output / (key + '.json')))
+            return [call.args[0] for call in download.call_args_list]
+
+    def test_exact_inventory_on_two_pages_in_independent_order(self):
+        self.rows['tags'].reverse()
+        self.rows['refs'].reverse()
+        urls = self.check(self.responses())
+        self.assertEqual([gate.API + endpoint + '?per_page=10&page=' + page
+                          for endpoint in ('releases', 'tags') for page in ('1', '2')]
+                         + [gate.API + 'git/matching-refs/tags/'], urls)
+
+    def test_extra_missing_duplicate_or_substituted_rows(self):
+        for key, field in [('releases', 'tag_name'), ('tags', 'name'), ('refs', 'ref')]:
+            rows = self.rows[key]
+            for tag in ('extra-0.1.0', 'community.example.hello-0.2.0'):
+                extra = dict(rows[0], **{field: ('refs/tags/' if key == 'refs' else '') + tag})
+                for tail in ([], [rows[0]], [extra], [rows[-1], extra], [None], [{}]):
+                    with self.subTest(key=key, tag=tag, tail=len(tail)), self.assertRaises(ValueError):
+                        with patch.dict(self.rows, {key: rows[:-1] + tail}):
+                            self.check(self.responses())
+
+    def test_incomplete_or_non_array_page(self):
+        for page in range(5):
+            for bad in ([], {}, None, {'truncated': True}, self.rows['tags'][:9]):
+                pages = list(self.responses())
+                pages[page] = bad, pages[page][1]
+                with self.subTest(page=page, shape=type(bad)), self.assertRaises(ValueError):
+                    self.check(pages)
+
+    def test_missing_malformed_duplicate_foreign_or_inconsistent_links(self):
+        for page in range(4):
+            pages = list(self.responses())
+            rows, links = pages[page]
+            header = ', '.join(links)
+            for bad in ([], [''], ['bad'], links * 2, [header.split(',')[0]],
+                        [header.replace(gate.API_BY_ID, 'https://example.com/')],
+                        [header.replace('page=10', 'page=20')], [header.replace('&page=', '&page=3')],
+                        [header, f'<{gate.API_BY_ID}tags?per_page=10&page=3>; rel="next"']):
+                pages[page] = rows, bad
+                with self.subTest(page=page, links=bad), self.assertRaisesRegex(ValueError, 'Link'):
+                    self.check(pages)
+        pages = list(self.responses())
+        pages[-1] = pages[-1][0], pages[0][1]
+        with self.assertRaisesRegex(ValueError, 'matching-refs'):
+            self.check(pages)
+
+    def test_paginated_tag_and_direct_ref_targets_must_agree(self):
+        for key, field in (('tags', 'commit'), ('refs', 'object')):
+            with patch.dict(self.rows[key][-1][field], sha='0' * 40), self.assertRaises(ValueError):
+                self.check(self.responses())
+
+    def test_truncated_json_and_transport_failures(self):
+        url = gate.API + 'releases?per_page=10&page=1'
+        for status, body, size in [(200, b'[]', 10), (200, b'[{', 2), (206, b'[]', 2)]:
+            response = io.BytesIO(body)
+            response.url, response.status, response.headers = url, status, Message()
+            response.headers['Content-Length'] = str(size)
+            response.headers['Link'] = next(self.responses())[1][0]
+            with tempfile.TemporaryDirectory() as tmp, patch('urllib.request.urlopen', return_value=response):
+                with self.assertRaisesRegex(ValueError, 'Incomplete download|Expecting property name|Unexpected download'):
+                    gate.fetch_pages(Path(tmp), 'releases', 15)
+        for error in (HTTPError(url, 403, 'denied', {}, None), HTTPError(url, 503, 'unavailable', {}, None),
+                      URLError('offline')):
+            with patch('urllib.request.urlopen', side_effect=error), self.assertRaises(URLError):
+                gate.download(url, 1024)

@@ -15,6 +15,8 @@ CATALOG = 'b29902bb7572c3c8d7d9c1e267876857e2937317'
 INDEX_SHA = '8aec4345f6e68c4a1430199163219aad52ec00cb18fa7951263bc3f47148c7cd'
 INPUT_SHA = 'ef8033a4e1882aa9f6c814ed1df1bcf53bab942cf98b8cc1554976cd5f768a1f'
 API = 'https://api.github.com/repos/ZhaoJun233/bot-agent-plugins/'
+API_BY_ID = 'https://api.github.com/repositories/1435816661/'
+PAGE_SIZE = 10
 RAW = 'https://raw.githubusercontent.com/ZhaoJun233/bot-agent-plugins/'
 ECHO = 'community.example.python-echo'
 
@@ -62,6 +64,7 @@ def unique(rows, key, expected):
 
 
 def validate_publication(tag, pins, releases, refs):
+    require(len(releases) == len(refs) == 1, 'Expected only the selected release and ref')
     ref = unique(refs, 'ref', 'refs/tags/' + tag)['object']
     release = unique(releases, 'tag_name', tag)
     require(ref['type'] == 'commit' and ref['sha'] == SOURCE and release['target_commitish'] == SOURCE,
@@ -77,14 +80,83 @@ def validate_publication(tag, pins, releases, refs):
                 'Asset metadata mismatch ' + tag + '/' + name)
 
 
-def fetch(url, limit):
+def download(url, limit):
     # All request URLs are constructed here from pinned identities, never supplied by a PR manifest.
     request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'marketplace-readback'})
     with urllib.request.urlopen(request, timeout=30) as response:
-        require(response.status == 200 and response.url.startswith('https://'), 'Unexpected download response')
+        require(response.status == 200 and response.url.startswith('https://') and 'Content-Range' not in response.headers,
+                'Unexpected download response')
+        if url.startswith(API):
+            require(response.url == url, 'Unexpected inventory redirect')
         data = response.read(limit + 1)
+        lengths = response.headers.get_all('Content-Length', [])
+        require(not lengths or lengths == [str(len(data))], 'Incomplete download ' + url)
+        links = response.headers.get_all('Link', [])
     require(len(data) <= limit, 'Oversize response ' + url)
-    return data
+    return data, links
+
+
+def fetch(url, limit):
+    return download(url, limit)[0]
+
+
+def check_links(links, endpoint, page, last):
+    expected = {}
+    if page > 1:
+        expected.update(prev=page - 1, first=1)
+    if page < last:
+        expected.update(next=page + 1, last=last)
+    # GitHub emits numeric repository URLs. Verify every relation but never follow supplied URLs.
+    parts = [part.strip() for header in links for part in header.split(',')]
+    for base in (API_BY_ID, API):
+        wanted = [f'<{base}{endpoint}?per_page={PAGE_SIZE}&page={number}>; rel="{rel}"'
+                  for rel, number in expected.items()]
+        if sorted(parts) == sorted(wanted):
+            return
+    raise ValueError(f'Unexpected pagination Link for {endpoint} page {page}')
+
+
+def fetch_pages(output, endpoint, count):
+    last = (count + PAGE_SIZE - 1) // PAGE_SIZE
+    rows = []
+    for page in range(1, last + 1):
+        url = f'{API}{endpoint}?per_page={PAGE_SIZE}&page={page}'
+        data, links = download(url, 2 ** 21)
+        path = output / f'{endpoint}-{page}.json'
+        path.write_bytes(data)
+        check_links(links, endpoint, page, last)
+        batch = document(path)
+        require(isinstance(batch, list) and len(batch) == min(PAGE_SIZE, count - len(rows)),
+                f'Unexpected {endpoint} count on page {page}')
+        path.with_suffix('.links.json').write_text(serialize(links), encoding='utf-8', newline='\n')
+        rows.extend(batch)
+    (output / f'{endpoint}.json').write_text(serialize(rows), encoding='utf-8', newline='\n')
+    return rows
+
+
+def exact_index(rows, key, expected):
+    require(isinstance(rows, list) and len(rows) == len(expected)
+            and all(isinstance(row, dict) and isinstance(row.get(key), str) for row in rows),
+            'Invalid inventory for ' + key)
+    index = {row[key]: row for row in rows}
+    require(index.keys() == expected, 'Missing, duplicate or unexpected ' + key)
+    return index
+
+
+def check_publications(output, pins):
+    expected = {plugin + '-0.1.0' for plugin in pins}
+    releases = exact_index(fetch_pages(output, 'releases', len(pins)), 'tag_name', expected)
+    tags = exact_index(fetch_pages(output, 'tags', len(pins)), 'name', expected)
+    # matching-refs is unpaginated. It also distinguishes direct commits from annotated tags.
+    data, links = download(API + 'git/matching-refs/tags/', 2 ** 21)
+    require(not links, 'Unexpected matching-refs pagination')
+    path = output / 'refs.json'
+    path.write_bytes(data)
+    refs = exact_index(document(path), 'ref', {'refs/tags/' + tag for tag in expected})
+    for plugin, assets in pins.items():
+        tag = plugin + '-0.1.0'
+        require(tags[tag]['commit']['sha'] == SOURCE, 'Unexpected tag target ' + tag)
+        validate_publication(tag, assets, [releases[tag]], [refs['refs/tags/' + tag]])
 
 
 def check_files(folder, pins, *, rebuild=False):
@@ -146,14 +218,11 @@ def readback(output, before=None):
     remote = fetch(RAW + CATALOG + '/catalog/index.json', 2 ** 21)
     require(digest(remote) == INDEX_SHA, 'Pinned remote catalog differs')
     (output / 'catalog.json').write_bytes(remote)
-    for name, endpoint in [('releases', 'releases?per_page=100'), ('refs', 'git/matching-refs/tags/')]:
-        (output / (name + '.json')).write_bytes(fetch(API + endpoint, 2 ** 21))
-    releases, refs = document(output / 'releases.json'), document(output / 'refs.json')
+    check_publications(output, pins)
     report = []
     for plugin, assets in pins.items():
         tag = plugin + '-0.1.0'
         name = tag + '.zip'
-        validate_publication(tag, assets, releases, refs)
         group = 'official-releases' if plugin.startswith('preset.feature.') else 'example-releases'
         check_files(ROOT / 'artifacts' / group / plugin, assets, rebuild=True)
         built = rebuilt / plugin
