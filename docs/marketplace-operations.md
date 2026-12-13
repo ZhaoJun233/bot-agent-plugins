@@ -20,6 +20,10 @@
 
 工具和目录数据不能混在长期 PR 中。PR 校验器、路由及 workflow 均来自可信 base；tooling job 才运行候选代码。所有带鉴权的 checkout 在候选代码之前完成，凭据不保留。
 
+公开仓库默认限制 `pull_request_target`。面向 main 的 `pull_request` 仅发无权限通知，不能作为校验成功的证据。默认分支上的 `Validate marketplace` 由 `workflow_run` 触发，不消费上游制品；通过 API 复核唯一开放 PR、来源仓库、分支及双方 SHA。复审时按 snapshot 输出核对 PR 和 SHA，并确认路由与 native 两个作业实际成功。该运行关联默认分支 SHA，不是候选状态；通知缺失、被改写、合并冲突、等待 fork 批准或默认分支变化时，不得据通知放行。首次引入时须先经独立人工 gate 安装到默认分支，再以单独的工具和数据 PR 验证自动链路。
+
+通知、自动校验、维护者审核和复用的原生工作流均声明 `cache-mode: none`，禁止读写 Actions 缓存。原生作业同时关闭 setup-node 自动包管理器缓存。工具候选不会经默认分支缓存向后续作业传递数据。
+
 每次审核从当前 main 显式 dispatch `maintainer-review.yml`，输入 `pr_number`、`base_sha`、`candidate_sha`。不要依赖机器人创建 PR 后自动触发的事件。准备 job 校验 PR 的实时 base/head；人工 environment gate 通过后，独立、无 checkout 的 job 再查一次，并只给准确 candidate SHA 写 `marketplace-gate`。候选或 base 变化须重新 dispatch 和批准。
 
 合并前在已固定的可信 base checkout 中执行以下只读检查，然后以同一 head 合并；任何非零退出都停止合并：
@@ -46,7 +50,7 @@ Hello 1.0.0 的既有资产保持原样；Hello 1.0.1 与 Python 示例（`commu
 
 - 每天 UTC 01:00（北京时间 09:00）读取默认分支的远端治理 feed。发布满 72 小时，创建或更新唯一分支 `automation/governance-refresh` 的同一个待审 PR；仅改 `governance/ledger.json` 和 `governance.json` 的 `generatedAt`，其余字节不变。
 - 先核对分支和 PR 的归属及差异。无法确认归属、有额外改动或默认分支变化时停止，保留现场；不 force push、不覆盖用户改动。已 squash 合并且核验为该流程产生的分支可以复用。
-- 候选未超过 24 小时则保持同一 SHA，不重复 dispatch；超过 24 小时则生成新 SHA、重跑验证、重新人工批准。过期批准不能被沿用。
+- 候选未超过 24 小时则保持同一 SHA，不重复 dispatch。按 main、base SHA、审核工作流、PR 号和完整候选 SHA 核验最新运行，只有仍在执行、等待或已成功的匹配运行才可返回待审。缺少记录、查询失败、结果截断或最新运行失败时保持 `refresh_blocked` 和告警。维护者核对真实运行后，必要时按同一组准确输入手动派发，下一轮确认匹配运行后才恢复。超过 24 小时则生成新 SHA、重跑验证、重新人工批准。过期批准不能被沿用。
 - 远端超过 120 小时未刷新、HTTP 失败、解析失败和源数据不一致分别记录状态；仅状态变化时在同一运营 issue 中提醒，恢复时通知。准备了本地 PR 不等于远端已经发布，不能因此停止告警。
 - 不自动 approve、merge 或撤销正常示例包。真实演练要保留创建 PR、显式 dispatch、候选检查与最终远端下载的记录。撤销测试使用隔离合成治理源；目录修复不能删除历史 tombstone，包回滚不能自动逆转用户数据。
 

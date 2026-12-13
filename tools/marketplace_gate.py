@@ -1,9 +1,11 @@
 """Route PR checks with trusted code. Candidate code is never imported here."""
 import argparse
+import json
 import os
 from pathlib import Path
+from urllib.parse import urlencode
 
-from marketplace_github import GitHub, verify_pull_request
+from marketplace_github import GitHub, REPOSITORY, SHA, verify_pull_request
 from governance_refresh import check_approval_age, now_utc, parse
 from validate_pr import ARCHIVE, GENERATED, REVIEW, SUBMISSION, tree, validate_candidate
 
@@ -52,6 +54,28 @@ def candidate_governance_stamp(base, candidate):
     return parse(payload)["generatedAt"]
 
 
+def inspect_signal(api, event, base_sha):
+    run = event['workflow_run']
+    if (event['action'] != 'completed' or run['event'] != 'pull_request' or run['conclusion'] != 'success'
+            or run['path'] != '.github/workflows/pr-signal.yml' or run['repository']['full_name'] != api.repository
+            or event['repository']['full_name'] != api.repository or event['repository']['default_branch'] != 'main'):
+        raise ValueError('Unexpected marketplace PR signal')
+    repository = (run['head_repository'] or {}).get('full_name', '')
+    branch, head = run['head_branch'], run['head_sha']
+    if not REPOSITORY.fullmatch(repository) or not branch or not SHA.fullmatch(head) or not SHA.fullmatch(base_sha):
+        raise ValueError('Invalid PR signal identity')
+    query = urlencode({'state': 'open', 'base': 'main', 'head': repository.split('/')[0] + ':' + branch, 'per_page': 2})
+    pulls = api.get('/pulls?' + query)
+    if not isinstance(pulls, list) or len(pulls) != 1:
+        raise ValueError('Expected one open PR for the signal')
+    number = pulls[0]['number']
+    pull = verify_pull_request(api, number, base_sha, head)
+    if (pull['base']['ref'] != 'main' or pull['head']['ref'] != branch
+            or pull['head']['repo']['full_name'] != repository):
+        raise ValueError('Signal does not match the live PR')
+    return {'pr_number': number, 'head_repository': repository, 'base_sha': base_sha, 'candidate_sha': head}
+
+
 def verify_premerge(api, number, base_sha, candidate_sha, now=None):
     pull = verify_pull_request(api, number, base_sha, candidate_sha)
     statuses = api.get("/commits/" + candidate_sha + "/statuses")
@@ -81,6 +105,7 @@ def output(values):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
+    actions.add_parser('inspect-signal')
     for action in ("inspect", "premerge"):
         inspect = actions.add_parser(action)
         inspect.add_argument("--repository", required=True)
@@ -91,7 +116,10 @@ def main():
     validate.add_argument("--base", type=Path, required=True)
     validate.add_argument("--candidate", type=Path, required=True)
     args = parser.parse_args()
-    if args.action in ("inspect", "premerge"):
+    if args.action == 'inspect-signal':
+        event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+        output(inspect_signal(GitHub(os.environ['GITHUB_REPOSITORY']), event, os.environ['GITHUB_SHA']))
+    elif args.action in ("inspect", "premerge"):
         verify = verify_premerge if args.action == "premerge" else verify_pull_request
         pull = verify(GitHub(args.repository), args.pr, args.base_sha, args.candidate_sha)
         output({"head_repository": pull["head"]["repo"]["full_name"]})

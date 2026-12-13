@@ -3,7 +3,7 @@ import copy
 import unittest
 import datetime
 import json
-from marketplace_gate import classify_paths, verify_premerge
+from marketplace_gate import classify_paths, inspect_signal, verify_premerge
 from marketplace_github import GitHub, verify_pull_request
 from validate import ROOT
 
@@ -26,11 +26,60 @@ class FakeGitHub:
         return json.dumps({"schemaVersion": 1, "generatedAt": stamp, "entries": []}).encode()
 
 
+class SignalTests(unittest.TestCase):
+    def setUp(self):
+        self.api = FakeGitHub()
+        self.api.pull['head']['ref'] = 'fix/test&base=other'
+        self.matches = [{'number': 17}]
+        self.api.get = self.get
+        self.run = {'event': 'pull_request', 'conclusion': 'success', 'path': '.github/workflows/pr-signal.yml',
+                    'repository': {'full_name': self.api.repository}, 'head_repository': {'full_name': 'author/market'},
+                    'head_branch': self.api.pull['head']['ref'], 'head_sha': 'b' * 40, 'pull_requests': []}
+        self.event = {'action': 'completed', 'workflow_run': self.run, 'repository': self.api.pull['base']['repo']}
+
+    def get(self, path):
+        if path.startswith('/pulls?'):
+            self.assertEqual('/pulls?state=open&base=main&head=author%3Afix%2Ftest%26base%3Dother&per_page=2', path)
+            return self.matches
+        self.assertEqual('/pulls/17', path)
+        return self.api.pull
+
+    def test_fork_without_embedded_pr_resolves_from_live_api(self):
+        self.assertEqual({'pr_number': 17, 'head_repository': 'author/market', 'base_sha': 'a' * 40,
+                          'candidate_sha': 'b' * 40}, inspect_signal(self.api, self.event, 'a' * 40))
+
+    def test_signal_requires_unique_live_pr(self):
+        for matches in ([], [{'number': 17}, {'number': 18}]):
+            self.matches = matches
+            with self.assertRaisesRegex(ValueError, 'one open PR'):
+                inspect_signal(self.api, self.event, 'a' * 40)
+
+    def test_wrong_or_failed_signal_rejected(self):
+        for key, value in [('event', 'push'), ('path', 'other.yml'), ('conclusion', 'failure'),
+                           ('repository', {'full_name': 'other/market'}), ('head_repository', None),
+                           ('head_sha', 'main'), ('head_sha', 'c' * 40)]:
+            event = copy.deepcopy(self.event)
+            event['workflow_run'][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                inspect_signal(self.api, event, 'a' * 40)
+
+    def test_live_pr_identity_must_not_drift(self):
+        with self.assertRaises(ValueError):
+            inspect_signal(self.api, self.event, 'c' * 40)
+        self.api.pull['head']['ref'] = 'other'
+        with self.assertRaises(ValueError):
+            inspect_signal(self.api, self.event, 'a' * 40)
+        self.api.pull['head']['ref'] = self.run['head_branch']
+        self.api.pull['head']['repo']['full_name'] = 'author/other'
+        with self.assertRaises(ValueError):
+            inspect_signal(self.api, self.event, 'a' * 40)
+
+
 class GateTests(unittest.TestCase):
     def test_native_lane_runs_without_executing_data_candidate_code(self):
         for filename, lane, head, base, repository in (
-            ("validate.yml", "needs.data-and-routing.outputs.lane", "github.event.pull_request.head.sha",
-             "github.event.pull_request.base.sha", "github.event.pull_request.head.repo.full_name"),
+            ("validate.yml", "needs.data-and-routing.outputs.lane", "github.event.workflow_run.head_sha",
+             "github.sha", "needs.data-and-routing.outputs.head_repository"),
             ("maintainer-review.yml", "needs.prepare.outputs.lane", "inputs.candidate_sha",
              "inputs.base_sha", "needs.prepare.outputs.head_repository"),
         ):

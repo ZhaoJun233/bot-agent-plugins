@@ -1,11 +1,16 @@
 name: Validate marketplace
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: [Marketplace PR signal]
+    types: [completed]
 permissions:
   contents: read
+cache-mode: none
 jobs:
   data-and-routing:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -13,19 +18,12 @@ jobs:
         working-directory: trusted
     outputs:
       lane: ${{ steps.route.outputs.lane }}
+      head_repository: ${{ steps.snapshot.outputs.head_repository }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           path: trusted
-          persist-credentials: false
-          submodules: false
-          lfs: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: candidate
           persist-credentials: false
           submodules: false
           lfs: false
@@ -33,6 +31,19 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install --disable-pip-version-check -r tools/requirements.txt
+      - id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python tools/marketplace_gate.py inspect-signal
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ steps.snapshot.outputs.head_repository }}
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: candidate
+          persist-credentials: false
+          submodules: false
+          lfs: false
       - id: route
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -45,5 +56,5 @@ jobs:
     uses: ./.github/workflows/tooling.yml
     with:
       # Data-only proposals never execute candidate code; native checks exercise the trusted baseline.
-      candidate_sha: ${{ needs.data-and-routing.outputs.lane == 'tooling' && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
-      candidate_repository: ${{ needs.data-and-routing.outputs.lane == 'tooling' && github.event.pull_request.head.repo.full_name || github.repository }}
+      candidate_sha: ${{ needs.data-and-routing.outputs.lane == 'tooling' && github.event.workflow_run.head_sha || github.sha }}
+      candidate_repository: ${{ needs.data-and-routing.outputs.lane == 'tooling' && needs.data-and-routing.outputs.head_repository || github.repository }}

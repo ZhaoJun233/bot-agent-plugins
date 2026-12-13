@@ -1,0 +1,13 @@
+name: Marketplace PR signal
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions: {}
+cache-mode: none
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Await independent marketplace validation on the default branch'

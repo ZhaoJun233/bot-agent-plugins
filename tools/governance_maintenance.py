@@ -5,19 +5,20 @@ No approval, merge, Release, review or governance-entry mutation is implemented.
 import argparse
 import base64
 import hashlib
-import json
 import os
 import urllib.error
 import urllib.request
 from jsonschema import ValidationError
 
-from governance_refresh import APPROVAL_MAX_AGE_HOURS, FILES, GovernanceSourceError, age_hours, now_utc, parse, prepare, publication_state, timestamp_only
-from marketplace_github import GitHub, GitHubError, NoRedirect
+from governance_refresh import (APPROVAL_MAX_AGE_HOURS, FILES, GovernanceSourceError, age_hours,
+                                emit_result, now_utc, parse, prepare, publication_state, timestamp_only)
+from marketplace_github import GitHub, GitHubError, NoRedirect, SHA, verify_pull_request
 
 BRANCH = "automation/governance-refresh"
 TITLE = "chore(market): refresh governance publication timestamp"
 ALERT_TITLE = "Marketplace governance publication needs attention"
 MARKER = "<!-- marketplace-governance-maintenance -->"
+REVIEW = "/actions/workflows/maintainer-review.yml"
 
 
 def published_feed(repository, default_branch):
@@ -42,7 +43,7 @@ def report_state(api, state):
     if len(matches) > 1:
         raise ValueError("Multiple maintenance alerts require maintainer reconciliation")
     existing = matches[0] if matches else None
-    healthy = state in ("current", "refresh_due")
+    healthy = state in ("current", "pending_review")
     if healthy:
         if existing:
             api.write("POST", "/issues/" + str(existing["number"]) + "/comments", {"body": "The published governance feed is available and within the notification age limit again."})
@@ -87,8 +88,39 @@ def verify_owned_diff(api, pull, base_sha):
         raise ValueError("Existing PR contains changes beyond governance timestamps")
     head = pull["head"]["sha"]
     ancestor = api.get("/compare/" + base_sha + "..." + head)["merge_base_commit"]["sha"]
+    stamps = set()
     for path in FILES:
-        timestamp_only(api.file(path, ancestor), api.file(path, head))
+        candidate = api.file(path, head)
+        timestamp_only(api.file(path, ancestor), candidate)
+        stamps.add(parse(candidate)["generatedAt"])
+    if len(stamps) != 1:
+        raise ValueError("Candidate timestamps disagree")
+
+
+def verified_review_run(api, number, base_sha, head):
+    if type(number) is not int or number <= 0 or not SHA.fullmatch(base_sha) or not SHA.fullmatch(head):
+        raise ValueError("Invalid refresh review identity")
+    response = api.get(REVIEW + "/runs?branch=main&event=workflow_dispatch&head_sha=" + base_sha + "&per_page=100")
+    runs = response["workflow_runs"]
+    if not isinstance(runs, list) or type(response["total_count"]) is not int or response["total_count"] != len(runs):
+        raise ValueError("Incomplete review run history")
+    prefix = f"Review PR {number} at "
+    matches = [run for run in runs if run["display_title"].startswith(prefix)]
+    if not matches:
+        raise ValueError("No matching review dispatch; verify or dispatch the exact candidate manually")
+    if any(type(run[key]) is not int or run[key] <= 0 for run in matches for key in ("id", "run_number", "run_attempt")):
+        raise ValueError("Invalid review run identity")
+    if any(len({run[key] for run in matches}) != len(matches) for key in ("id", "run_number")):
+        raise ValueError("Ambiguous review run history")
+    latest = max(matches, key=lambda run: run["run_number"])
+    if (latest["display_title"] != prefix + head or latest["event"] != "workflow_dispatch"
+            or latest["path"] != ".github/workflows/maintainer-review.yml"
+            or latest["head_branch"] != "main" or latest["head_sha"] != base_sha):
+        raise ValueError("Review run does not match the trusted workflow and base")
+    active = latest["status"] in ("queued", "in_progress", "waiting", "pending", "requested") and latest["conclusion"] is None
+    if not active and not (latest["status"] == "completed" and latest["conclusion"] == "success"):
+        raise ValueError("Latest review is neither active nor successful")
+    return latest["id"]
 
 
 def create_refresh(api, base_sha, default_branch, documents, updates, now):
@@ -99,7 +131,15 @@ def create_refresh(api, base_sha, default_branch, documents, updates, now):
         if ancestor != base_sha:
             raise ValueError("Pending refresh base changed; preserve the candidate for maintainer reconciliation")
         if age_hours(api.file("governance.json", head), now) <= APPROVAL_MAX_AGE_HOURS:
-            return {"pr_number": pull["number"], "candidate_sha": head, "base_sha": base_sha, "pending_current": True}
+            run_id = verified_review_run(api, pull["number"], base_sha, head)
+            # Closing a PR can leave both refs unchanged while the run lookup is in flight.
+            current = verify_pull_request(api, pull["number"], base_sha, head)
+            if (current["head"]["ref"] != BRANCH or current["head"]["repo"]["full_name"] != api.repository
+                    or api.get("/git/ref/heads/main")["object"]["sha"] != base_sha
+                    or api.get("/git/ref/heads/" + BRANCH)["object"]["sha"] != head):
+                raise ValueError("Refresh identity changed during candidate verification")
+            return {"pr_number": pull["number"], "candidate_sha": head, "base_sha": base_sha,
+                    "pending_current": True, "review_run_id": run_id}
     base = api.get("/git/commits/" + base_sha)
     entries = []
     for path in FILES:
@@ -123,43 +163,52 @@ def create_refresh(api, base_sha, default_branch, documents, updates, now):
         pull = api.write("POST", "/pulls", {"title": TITLE, "head": BRANCH, "base": default_branch,
             "body": MARKER + "\n\nOnly generatedAt in governance/ledger.json and governance.json changes. Maintainer approval and merge are required; this automation never approves or merges."})
     # Token-created PRs must not rely on an implicit PR event running validation.
-    api.write("POST", "/actions/workflows/maintainer-review.yml/dispatches", {"ref": default_branch,
+    api.write("POST", REVIEW + "/dispatches", {"ref": default_branch,
         "inputs": {"pr_number": str(pull["number"]), "base_sha": base_sha, "candidate_sha": commit["sha"]}})
     return {"pr_number": pull["number"], "candidate_sha": commit["sha"], "base_sha": base_sha}
+
+
+def notify(api, result):
+    try:
+        report_state(api, result["state"])
+    except (GitHubError, OSError, ValueError, TypeError, KeyError, AttributeError):
+        result["alert_failed"] = True
+    return result
+
+
+class RefreshBlocked(ValueError):
+    def __init__(self, reason, result):
+        super().__init__(reason)
+        self.result = result
 
 
 def maintain(api, read_public=published_feed, now=None):
     now = now or now_utc()
     default_branch = "main"
-    base_sha = api.get("/git/ref/heads/main")["object"]["sha"]
     try:
+        base_sha = api.get("/git/ref/heads/main")["object"]["sha"]
         published = read_public(api.repository, default_branch)
         state = publication_state(published, now)
         documents = {path: api.file(path, base_sha) for path in FILES}
         if hashlib.sha256(published).digest() != hashlib.sha256(documents["governance.json"]).digest():
-            state = "public_source_mismatch"
-            report_state(api, state)
-            return {"state": state}
+            return notify(api, {"state": "public_source_mismatch"})
         updates = prepare(documents, now)
-    except GitHubError as error:
-        state = str(error) if str(error).startswith("public_") else "github_api_unavailable"
-        report_state(api, state)
-        return {"state": state}
+    except (GitHubError, OSError) as error:
+        state = str(error) if isinstance(error, GitHubError) and str(error).startswith("public_") else "github_api_unavailable"
+        return notify(api, {"state": state})
     except GovernanceSourceError:
-        report_state(api, "source_invalid")
-        return {"state": "source_invalid"}
-    except (ValueError, KeyError, UnicodeError, ValidationError):
-        report_state(api, "public_invalid")
-        return {"state": "public_invalid"}
-    prepared = {}
-    if updates is not None:
-        try:
-            prepared = create_refresh(api, base_sha, default_branch, documents, updates, now)
-        except (ValueError, GitHubError):
-            report_state(api, "refresh_blocked")
-            raise
-    report_state(api, state)
-    return {"state": state, **prepared}
+        return notify(api, {"state": "source_invalid"})
+    except (ValueError, KeyError, TypeError, AttributeError, ValidationError, RecursionError):
+        return notify(api, {"state": "public_invalid"})
+    if updates is None:
+        return notify(api, {"state": state})
+    try:
+        prepared = create_refresh(api, base_sha, default_branch, documents, updates, now)
+    except (ValueError, GitHubError, OSError, KeyError, TypeError, AttributeError, ValidationError, RecursionError) as error:
+        result = notify(api, {"state": "refresh_blocked", "publication": state})
+        raise RefreshBlocked(str(error), result) from error
+    return notify(api, {"state": "expired" if state == "expired" else "pending_review",
+                        "candidate": "pending_review", **prepared})
 
 
 def main():
@@ -169,8 +218,14 @@ def main():
     if (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main"
             or os.environ.get("GITHUB_EVENT_NAME") not in ("schedule", "workflow_dispatch")):
         raise SystemExit("Run maintenance only from the trusted main-branch workflow")
-    print(json.dumps(maintain(GitHub(args.repository))))
+    try:
+        result = maintain(GitHub(args.repository), published_feed)
+    except RefreshBlocked as error:
+        result = error.result
+    except (KeyError, ValueError, GitHubError):
+        result = {"state": "github_api_unavailable", "alert_failed": True}
+    return emit_result(result)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

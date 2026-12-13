@@ -420,7 +420,10 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn("dotnet ", text)
             self.assertNotIn("secrets.", text)
             self.assertNotIn("working-directory: candidate", text)
-        self.assertIn("pull_request_target:", (ROOT / ".github/workflows/validate.yml").read_text())
+        validation = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        self.assertNotIn("pull_request_target:", validation)
+        self.assertIn("workflow_run:", validation)
+        self.assertIn("marketplace_gate.py inspect-signal", validation)
         self.assertIn("environment: marketplace-review", (ROOT / ".github/workflows/maintainer-review.yml").read_text())
 
     def test_official_preset_requires_maintainer_lane_and_official_source_kind(self):
