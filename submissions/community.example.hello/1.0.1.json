@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion":  1,
   "manifest": {
     "Id": "community.example.hello",
     "Version": "1.0.1",
