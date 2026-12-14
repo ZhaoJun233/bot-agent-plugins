@@ -1,7 +1,9 @@
 """Check the frozen 0.1.0 inventory against builds and fresh public GitHub downloads."""
 import argparse
+from datetime import datetime
 import hashlib
 from pathlib import Path
+import re
 import subprocess
 import sys
 import urllib.request
@@ -19,6 +21,10 @@ API_BY_ID = 'https://api.github.com/repositories/1435816661/'
 PAGE_SIZE = 10
 RAW = 'https://raw.githubusercontent.com/ZhaoJun233/bot-agent-plugins/'
 ECHO = 'community.example.python-echo'
+PUBLISHED_AT = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:[0-5]\d)', re.ASCII)
+ASSET_LOCATION = re.compile(
+    r'https://release-assets\.githubusercontent\.com/github-production-release-asset/1435816661/'
+    r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\?[^#\s\\]+')
 
 
 def digest(data):
@@ -70,7 +76,10 @@ def validate_publication(tag, pins, releases, refs):
     require(ref['type'] == 'commit' and ref['sha'] == SOURCE and release['target_commitish'] == SOURCE,
             'Unexpected tag or release target ' + tag)
     require(release.get('immutable') is True and release.get('draft') is False
-            and release.get('prerelease') is False and release.get('published_at'), 'Unconfirmed release ' + tag)
+            and release.get('prerelease') is False, 'Unconfirmed release ' + tag)
+    published = release.get('published_at')
+    require(isinstance(published, str) and PUBLISHED_AT.fullmatch(published), 'Invalid published_at ' + tag)
+    datetime.fromisoformat(published)
     require(len(release['assets']) == len(pins), 'Wrong asset count ' + tag)
     for name, pin in pins.items():
         asset = unique(release['assets'], 'name', name)
@@ -80,14 +89,28 @@ def validate_publication(tag, pins, releases, refs):
                 'Asset metadata mismatch ' + tag + '/' + name)
 
 
+def readback_request(url):
+    return urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'marketplace-readback'})
+
+
+class ReleaseRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, new_url):
+        # Only the official release URL may hand off once to this repository's asset store.
+        if (code != 302 or not req.full_url.startswith(OFFICIAL_RELEASE_PREFIX)
+                or headers.get_all('Location') != [new_url] or not ASSET_LOCATION.fullmatch(new_url)):
+            fp.close()
+            raise ValueError('Unexpected readback redirect')
+        return readback_request(new_url)
+
+
 def download(url, limit):
     # All request URLs are constructed here from pinned identities, never supplied by a PR manifest.
-    request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'marketplace-readback'})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    require(url.startswith((API, RAW, OFFICIAL_RELEASE_PREFIX)), 'Unexpected readback origin')
+    with urllib.request.build_opener(ReleaseRedirect()).open(readback_request(url), timeout=30) as response:
         require(response.status == 200 and response.url.startswith('https://') and 'Content-Range' not in response.headers,
                 'Unexpected download response')
-        if url.startswith(API):
-            require(response.url == url, 'Unexpected inventory redirect')
+        require(response.url == url or url.startswith(OFFICIAL_RELEASE_PREFIX) and ASSET_LOCATION.fullmatch(response.url),
+                'Unexpected final readback URL')
         data = response.read(limit + 1)
         lengths = response.headers.get_all('Content-Length', [])
         require(not lengths or lengths == [str(len(data))], 'Incomplete download ' + url)

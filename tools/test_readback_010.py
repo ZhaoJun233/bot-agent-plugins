@@ -51,6 +51,19 @@ class ReleaseReadbackTests(unittest.TestCase):
     def test_complete_publication(self):
         gate.validate_publication(self.tag, self.pins, [self.release], [self.ref])
 
+    def test_valid_publication_times(self):
+        for value in ('2024-02-29T23:59:59Z', '2026-01-01T00:00:00.1234567+08:00', '2026-01-01T00:00:00-03:30'):
+            with self.subTest(value=value):
+                gate.validate_publication(self.tag, self.pins, [dict(self.release, published_at=value)], [self.ref])
+
+    def test_invalid_publication_times(self):
+        for value in (True, False, 1, None, {'x': 1}, ['x'], '', ' ', 'junk', '2026-01-01', '2026-01-01T00:00:00',
+                      '2026-02-29T00:00:00Z', '2026-01-01T24:00:00Z', '2026-01-01T00:00:60Z',
+                      '2026-01-01T12:00:00+24:00', '2026-01-01T12:00:00-01:60', '2026-01-01T00:00:00Z ',
+                      '2026-01-01T00:00:00Z\n', '2026-01-01X12:00:00Z', '2026-01-01T00:00:00+00:00:01'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                gate.validate_publication(self.tag, self.pins, [dict(self.release, published_at=value)], [self.ref])
+
     def test_unrelated_publications_are_not_ignored(self):
         for tag in ('extra-0.1.0', 'community.example.hello-0.2.0'):
             extra = dict(self.release, tag_name=tag)
@@ -140,7 +153,7 @@ class PublicationInventoryTests(unittest.TestCase):
                            browser_download_url=gate.OFFICIAL_RELEASE_PREFIX + tag + '/' + name)
                       for name, pin in pins.items()]
             self.rows['releases'].append(dict(tag_name=tag, target_commitish=gate.SOURCE, assets=assets,
-                                              immutable=True, draft=False, prerelease=False, published_at='2026-01-01'))
+                                              immutable=True, draft=False, prerelease=False, published_at='2026-01-01T00:00:00Z'))
             self.rows['tags'].append(dict(name=tag, commit={'sha': gate.SOURCE}))
             self.rows['refs'].append(dict(ref='refs/tags/' + tag, object={'type': 'commit', 'sha': gate.SOURCE}))
 
@@ -208,6 +221,12 @@ class PublicationInventoryTests(unittest.TestCase):
             with patch.dict(self.rows[key][-1][field], sha='0' * 40), self.assertRaises(ValueError):
                 self.check(self.responses())
 
+    def test_second_page_invalid_publication_times_block_inventory(self):
+        for value in (True, 'junk', {'x': 1}, ' ', '2026-01-01', '2026-02-30T00:00:00Z'):
+            with self.subTest(value=value), patch.dict(self.rows['releases'][-1], published_at=value):
+                with self.assertRaises(ValueError):
+                    self.check(self.responses())
+
     def test_truncated_json_and_transport_failures(self):
         url = gate.API + 'releases?per_page=10&page=1'
         for status, body, size in [(200, b'[]', 10), (200, b'[{', 2), (206, b'[]', 2)]:
@@ -215,10 +234,72 @@ class PublicationInventoryTests(unittest.TestCase):
             response.url, response.status, response.headers = url, status, Message()
             response.headers['Content-Length'] = str(size)
             response.headers['Link'] = next(self.responses())[1][0]
-            with tempfile.TemporaryDirectory() as tmp, patch('urllib.request.urlopen', return_value=response):
+            with tempfile.TemporaryDirectory() as tmp, patch('urllib.request.OpenerDirector.open', return_value=response):
                 with self.assertRaisesRegex(ValueError, 'Incomplete download|Expecting property name|Unexpected download'):
                     gate.fetch_pages(Path(tmp), 'releases', 15)
         for error in (HTTPError(url, 403, 'denied', {}, None), HTTPError(url, 503, 'unavailable', {}, None),
                       URLError('offline')):
-            with patch('urllib.request.urlopen', side_effect=error), self.assertRaises(URLError):
+            with patch('urllib.request.OpenerDirector.open', side_effect=error), self.assertRaises(URLError):
                 gate.download(url, 1024)
+
+
+class RedirectTests(unittest.TestCase):
+    asset = gate.OFFICIAL_RELEASE_PREFIX + 'community.example.hello-0.1.0/manifest.json'
+    store = ('https://release-assets.githubusercontent.com/github-production-release-asset/1435816661/'
+             '00000000-0000-0000-0000-000000000001?example=1')
+    api = gate.API + 'releases?per_page=10&page=1'
+    raw = gate.RAW + gate.CATALOG + '/catalog/index.json'
+
+    def check_chain(self, source, redirects, expected, *, accepted=False):
+        requests = []
+
+        def respond(request):
+            requests.append(request.full_url)
+            response = io.BytesIO(b'[]')
+            response.headers = Message()
+            response.info = lambda: response.headers
+            response.url, response.msg = request.full_url, 'synthetic'
+            status = 200
+            if len(requests) <= len(redirects):
+                status, *locations = redirects[len(requests) - 1]
+                for location in locations:
+                    response.headers['Location'] = location
+            response.code = response.status = status
+            return response
+
+        with patch('urllib.request.HTTPSHandler.https_open', side_effect=respond), \
+                patch('urllib.request.HTTPHandler.http_open', side_effect=respond):
+            if accepted:
+                self.assertEqual((b'[]', []), gate.download(source, 1024))
+            else:
+                with self.assertRaises(ValueError):
+                    gate.download(source, 1024)
+        self.assertEqual(expected, requests)
+
+    def test_direct_downloads_and_single_repository_asset_handoff(self):
+        for source in (self.api, self.raw, self.asset):
+            self.check_chain(source, [], [source], accepted=True)
+        self.check_chain(self.asset, [(302, self.store)], [self.asset, self.store], accepted=True)
+
+    def test_untrusted_redirect_never_contacts_target(self):
+        for source in (self.api, self.raw, self.asset):
+            for target in ('https://example.com/', '//example.com/', 'http://example.com/', self.api, self.raw,
+                           self.asset, '/other', self.store.replace('1435816661', '10001'),
+                           self.store.replace('.com/', '.com.example.com/'), self.store.replace('.com/', '.com:443/'),
+                           self.store.replace('.com/', '.com@example.com/'), self.store.replace('https:', 'http:'),
+                           self.store.replace('0001?', '0001/../other?'), self.store + '#fragment'):
+                with self.subTest(source=source, target=target):
+                    self.check_chain(source, [(302, target)], [source])
+        for source in (self.api, self.raw):
+            self.check_chain(source, [(302, self.store)], [source])
+
+    def test_asset_handoff_rejects_other_status_duplicate_location_and_further_redirects(self):
+        for status in (301, 303, 307, 308):
+            self.check_chain(self.asset, [(status, self.store)], [self.asset])
+        self.check_chain(self.asset, [(302, self.store, 'https://example.com/')], [self.asset])
+        for target in (self.store, 'https://example.com/'):
+            self.check_chain(self.asset, [(302, self.store), (302, target)], [self.asset, self.store])
+
+    def test_unknown_initial_origin_is_not_requested(self):
+        for source in ('https://example.com/', self.store, self.api.replace('https:', 'http:')):
+            self.check_chain(source, [], [])
