@@ -53,6 +53,22 @@ jobs:
           ref: f19e9be960270d67b15aa0fad162353f01b27070
           path: candidate/artifacts/host-current
           persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ZhaoJun233/bot-agent
+          ref: 7d321bc82e137d49e358c87c0027d692a55dcbbd
+          path: candidate/artifacts/host-v010
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ZhaoJun233/bot-agent-plugins
+          ref: aa83a6f5fe27da73910cc16a7086fa6f7b4c1e71
+          path: candidate/artifacts/source-010
+          persist-credentials: false
+          submodules: false
+          lfs: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22'
@@ -152,6 +168,10 @@ jobs:
         run: |
           dotnet build artifacts/host-current/src/BotAgent.TestKit/BotAgent.TestKit.csproj -c Release -o artifacts/host-sdk
           dotnet run --project tests/OfficialPlugins.TestKitTests/OfficialPlugins.TestKitTests.csproj -c Release -p:PluginSdkPath="$GITHUB_WORKSPACE/candidate/artifacts/host-sdk"
+      - name: Published v0.1.0 Core, TestKit and canonical worker SDK
+        run: python tools/probe_host_010.py
+      - name: Verify the 15 immutable 0.1.0 releases against independent public downloads
+        run: python tools/readback_010.py --rebuild-before --output artifacts/readback-010
       - name: Independent quota UI build (migrated from bot-agent)
         run: |
           mkdir -p "$RUNNER_TEMP/quota-ui/plugins-src/token-quota" "$RUNNER_TEMP/quota-ui/sdk"

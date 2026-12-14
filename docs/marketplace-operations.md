@@ -59,3 +59,15 @@ Hello 1.0.0 的既有资产保持原样；Hello 1.0.1 与 Python 示例（`commu
 运行 `dotnet build OfficialPlugins.slnx -c Release`、`python tools/build_official_releases.py`、`python tools/generate_catalog.py --check`、`python -m unittest discover -s tools -p 'test_*.py'`，构建 Hello 和模板，执行工作流中的 `ContractProbe` 与 `OfficialPlugins.TestKitTests` 探针。固定包另用 `tools/verify_release.py` 对比发布前和独立下载副本，不能把同一文件传两次当成网络发布证明。
 
 交付记录逐项写明：源码/目录提交、SDK 与包哈希、用户批准、真实 Release URL、Windows/Linux 原生命令和退出码、合成/真实范围及未通过项。仓库设置、治理演练、宿主界面和生命周期各有独立证据；不得由目录单测推断整个市场验收完成。
+
+## 已发布 0.1.0 的兼容性与只读回读
+
+按 `tooling.yml` 准备独立干净检出，先完成原有构建、打包、历史宿主与协议测试。额外的两个固定检出均在运行候选代码前完成，不保留凭据。以下步骤无发布权限，无需提供令牌，任何失败均阻断验证。
+
+1. `python tools/probe_host_010.py` 核对 `artifacts/host-v010` 的宿主提交 `7d321bc82e137d49e358c87c0027d692a55dcbbd`、版本和 SDK 原始字节。使用独立的 Core、TestKit 及 Python Echo 输出运行契约和协议。Hello 在该通道按已发布宿主的 `PluginPackageLoader` 规则共享 Core，旧 net8 和 net10 探针仍按原规则运行。
+2. `python tools/readback_010.py --rebuild-before --output artifacts/readback-010` 从 `artifacts/source-010` 的 `aa83a6f5fe27da73910cc16a7086fa6f7b4c1e71` 重建 13 个官方包和两个示例。当前候选构建与固定重建均需匹配 `tools/releases-0.1.0.json` 的上传前记录。仅重建的两类文本配件按原始 Windows 行尾复算，ZIP、原件与下载文件均逐字节核验。目录快照为 `b29902bb7572c3c8d7d9c1e267876857e2937317` 的 `catalog/index.json`。新增版本或变更活动目录时，须先审查新的清单与快照，保留历史证据。
+3. 维护者签收时在全新副本改用 `python tools/readback_010.py --before <上传前原件根目录> --output <全新下载目录>`。每个 `<根目录>/<插件 ID>/` 必须有版本 ZIP、`manifest.json` 和 `SHA256SUMS`。两种模式均回读公开标签和正式不可变 Release，独立下载全部 45 个文件，逐包调用 `verify_release.py --manifest … --before … --after …`，全部通过才生成 `verified.json`。CI 的 `rebuild` 表示复现固定字节，原件签收记录为 `original`。不执行下载内容。网络错误、缺证或任一摘要不符时保留现场并停止，禁止复用旧下载目录。
+
+当前签收范围是公开可见的全部 Release 和标签。两份列表按每页 10 项分别读取，核对两页的 `Link` 和 10 + 5 条记录，保存各页响应、链接和合并结果。另用不分页的 `git/matching-refs/tags/` 复核标签直接指向源码提交。三份名单都必须与固定的 15 项逐一对应，缺页、截断、重复或额外项均阻断签收。即使是同一插件的后续版本，也须先审查并更新清单、目录快照和校验规则，不按版本后缀过滤。
+
+`published_at` 必须是含日期、时分秒和时区的有效时间戳，接受 `Z` 或 `±HH:MM`，秒可含小数。API 与原始目录请求禁止跳转。仅正式发行资产允许一次 302 跳转到本仓库对应的 GitHub 资产存储路径，发出请求前核对目标。若下载服务变更域名或路径，需先复核来源规则。
